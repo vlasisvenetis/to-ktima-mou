@@ -515,4 +515,468 @@
         const pts = [...pointers.values()];
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         const rect = viewport.getBoundingClientRect();
-        const midX = (pts[0].x
+        const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+        const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+        if (lastPinchDist && dist > 0) zoomAt(dist / lastPinchDist, midX, midY);
+        lastPinchDist = dist;
+      }
+    });
+
+    function endPointer(e) {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) lastPinchDist = null;
+      if (pointers.size === 0) lastPan = null;
+
+      if (!movedDuringTap && pointers.size === 0 && (addMode || moveMode)) {
+        const rect = viewport.getBoundingClientRect();
+        const vx = e.clientX - rect.left;
+        const vy = e.clientY - rect.top;
+        const imgX = (vx - tx) / scale;
+        const imgY = (vy - ty) / scale;
+        const px = Math.min(99, Math.max(1, (imgX / imgW) * 100));
+        const py = Math.min(99, Math.max(1, (imgY / imgH) * 100));
+
+        if (moveMode && selectedId) {
+          const t = trees.find(item => item.id === selectedId);
+          if (t) { t.x = px; t.y = py; saveTrees(); renderPins(); }
+          setMoveMode(false);
+          openSheet(selectedId);
+        } else if (addMode) {
+          const newTree = {
+            id: 't_' + Date.now(),
+            name: 'Νέο σημείο #' + (trees.length + 1),
+            type: 'olive',
+            status: 'Υγιές',
+            notes: '',
+            x: px,
+            y: py,
+            logs: []
+          };
+          trees.push(newTree);
+          visibleCats[newTree.type] = true;
+          saveFilters();
+          saveTrees();
+          setAddMode(false);
+          renderFilterUI();
+          renderPins();
+          openSheet(newTree.id);
+        }
+      }
+    }
+    viewport.addEventListener('pointerup', endPointer);
+    viewport.addEventListener('pointercancel', endPointer);
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    function saveTrees() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trees)); } catch {} }
+    function saveFilters() { try { localStorage.setItem(FILTER_KEY, JSON.stringify(visibleCats)); } catch {} }
+    function saveBulkLogs() {
+      try { localStorage.setItem(BULK_KEY, JSON.stringify(bulkLogs)); } catch {}
+      updateBulkBadge();
+    }
+    function updateBulkBadge() {
+      const badge = document.getElementById('bulk-history-badge');
+      if (badge) badge.textContent = String(bulkLogs.length);
+    }
+
+    // Menu popover actions
+    document.getElementById('btn-menu').onclick = (e) => {
+      e.stopPropagation();
+      filterPopover.classList.add('hidden');
+      updateBulkBadge();
+      menuPopover.classList.toggle('hidden');
+    };
+
+    function openBulkModal(actionType) {
+      bulkActionType = actionType;
+      menuPopover.classList.add('hidden');
+      document.getElementById('bulk-title').textContent =
+        actionType === 'Πότισμα' ? '💧 Μαζικό Πότισμα ανά κατηγορία' : '🚿 Μαζικό Ράντισμα ανά κατηγορία';
+      document.getElementById('bulk-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('bulk-note').value = '';
+      bulkModal.classList.remove('hidden');
+    }
+
+    document.getElementById('menu-bulk-water').onclick = () => openBulkModal('Πότισμα');
+    document.getElementById('menu-bulk-spray').onclick = () => openBulkModal('Ράντισμα');
+    document.getElementById('btn-close-bulk').onclick = () => bulkModal.classList.add('hidden');
+
+    document.getElementById('btn-apply-bulk').onclick = () => {
+      const cat = document.getElementById('bulk-cat').value;
+      const date = document.getElementById('bulk-date').value || new Date().toISOString().split('T')[0];
+      const note = document.getElementById('bulk-note').value.trim();
+      const bulkId = 'bulk_' + Date.now();
+
+      let updated = 0;
+      trees.forEach(t => {
+        const tCat = normalizeType(t.type);
+        if (tCat === 'empty') return;
+        if (cat === 'all' || tCat === cat) {
+          if (!Array.isArray(t.logs)) t.logs = [];
+          t.logs.push({ cat: bulkActionType, date, note, bulkId });
+          updated++;
+        }
+      });
+
+      const catLabel = cat === 'all' ? 'Όλες οι κατηγορίες' : (CATEGORIES[cat]?.label || cat);
+      bulkLogs.push({
+        id: bulkId,
+        action: bulkActionType,
+        cat,
+        catLabel,
+        date,
+        note,
+        count: updated,
+        createdAt: new Date().toISOString()
+      });
+
+      saveTrees();
+      saveBulkLogs();
+      bulkModal.classList.add('hidden');
+      alert(`Καταχωρήθηκε "${bulkActionType}" σε ${updated} σημεία (${date}).`);
+    };
+
+    function renderBulkHistory() {
+      const list = document.getElementById('bulk-history-list');
+      list.innerHTML = '';
+      if (!bulkLogs.length) {
+        list.innerHTML = '<li class="text-stone-400 text-center py-6">Δεν υπάρχουν μαζικές καταχωρήσεις.</li>';
+        return;
+      }
+
+      bulkLogs.slice().reverse().forEach(entry => {
+        const li = document.createElement('li');
+        li.className = 'p-3 rounded-xl bg-white border border-stone-200 flex items-start justify-between gap-2';
+        li.innerHTML = `
+          <div>
+            <div class="font-bold text-stone-800">${entry.action === 'Πότισμα' ? '💧' : '🚿'} ${entry.action} • ${entry.catLabel}</div>
+            <div class="text-stone-500 mt-0.5">${entry.date} • ${entry.count} σημεία</div>
+            ${entry.note ? `<div class="text-stone-600 mt-0.5">${entry.note}</div>` : ''}
+          </div>
+          <button type="button" class="px-2.5 py-1.5 rounded-lg bg-red-100 text-red-700 font-semibold shrink-0 hover:bg-red-200" data-bulk-del="${entry.id}">
+            Διαγραφή
+          </button>
+        `;
+        li.querySelector('[data-bulk-del]').onclick = () => {
+          if (!confirm(`Να διαγραφεί μαζικά το "${entry.action}" (${entry.date}) από ${entry.count} σημεία;`)) return;
+          trees.forEach(t => {
+            if (!Array.isArray(t.logs)) return;
+            t.logs = t.logs.filter(log => log.bulkId !== entry.id);
+          });
+          bulkLogs = bulkLogs.filter(b => b.id !== entry.id);
+          saveTrees();
+          saveBulkLogs();
+          renderBulkHistory();
+          if (selectedId) {
+            const cur = trees.find(x => x.id === selectedId);
+            if (cur) {
+              renderLogs(cur);
+              const logs = cur.logs || [];
+              const lastLog = logs.length ? logs[logs.length - 1] : null;
+              const preview = document.getElementById('latest-log-preview');
+              if (lastLog) {
+                preview.textContent = `Τελευταία εργασία: ${lastLog.cat} • ${lastLog.date}${lastLog.note ? ' • ' + lastLog.note : ''}`;
+                preview.classList.remove('hidden');
+              } else {
+                preview.classList.add('hidden');
+              }
+            }
+          }
+        };
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('menu-bulk-history').onclick = () => {
+      menuPopover.classList.add('hidden');
+      renderBulkHistory();
+      bulkHistoryModal.classList.remove('hidden');
+    };
+    document.getElementById('btn-close-bulk-history').onclick = () => bulkHistoryModal.classList.add('hidden');
+
+    document.getElementById('menu-reset-view').onclick = () => {
+      menuPopover.classList.add('hidden');
+      resetView();
+    };
+    document.getElementById('menu-open-filters').onclick = () => {
+      menuPopover.classList.add('hidden');
+      filterPopover.classList.remove('hidden');
+      renderFilterUI();
+    };
+    document.getElementById('menu-open-settings').onclick = () => {
+      menuPopover.classList.add('hidden');
+      modal.classList.remove('hidden');
+    };
+
+    function typeIcon(type) { return (CATEGORIES[normalizeType(type)] || CATEGORIES.fruit).icon; }
+
+    function renderFilterUI() {
+      const btnToggle = document.getElementById('btn-toggle-filter');
+      const activeMainCount = ['olive', 'citrus', 'fruit', 'vine'].filter(k => visibleCats[k]).length;
+      btnToggle.textContent = activeMainCount === 4 ? '👁️ Κατηγορίες' : `👁️ ${activeMainCount}/4`;
+
+      document.querySelectorAll('.cat-toggle').forEach(btn => {
+        const cat = btn.dataset.cat;
+        const meta = CATEGORIES[cat];
+        const on = !!visibleCats[cat];
+        const count = trees.filter(t => normalizeType(t.type) === cat).length;
+        btn.className = `cat-toggle w-full flex items-center justify-between px-2.5 py-2 rounded-xl border text-xs font-semibold ${
+          on ? 'bg-emerald-50 border-emerald-300 text-stone-800' : 'bg-stone-100 border-stone-200 text-stone-400'
+        }`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full border border-stone-400/50 inline-block" style="background:${meta.swatch}"></span>
+            <span>${meta.label} <span class="text-[10px] opacity-70">(${count})</span></span>
+          </span>
+          <span>${on ? 'Εμφάνιση' : 'Κρυφό'}</span>
+        `;
+      });
+    }
+
+    function renderPins() {
+      pinsLayer.innerHTML = '';
+      trees.forEach(t => {
+        const cat = normalizeType(t.type);
+        const el = document.createElement('button');
+        el.type = 'button';
+        const isHidden = !visibleCats[cat];
+        el.className = `tree-pin pin-${cat} ${t.id === selectedId ? 'selected' : ''} ${isHidden ? 'hidden-cat' : ''}`;
+        el.style.left = t.x + '%';
+        el.style.top = t.y + '%';
+        el.style.width = '54px';
+        el.style.height = '54px';
+        el.title = t.name;
+        el.onclick = (ev) => {
+          ev.stopPropagation();
+          if (addMode || moveMode) return;
+          openSheet(t.id);
+        };
+        pinsLayer.appendChild(el);
+      });
+      renderFilterUI();
+    }
+
+    document.getElementById('btn-toggle-filter').onclick = (e) => {
+      e.stopPropagation();
+      menuPopover.classList.add('hidden');
+      filterPopover.classList.toggle('hidden');
+      renderFilterUI();
+    };
+    document.querySelectorAll('.cat-toggle').forEach(btn => {
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        const cat = btn.dataset.cat;
+        visibleCats[cat] = !visibleCats[cat];
+        saveFilters();
+        renderPins();
+      };
+    });
+    document.getElementById('btn-cats-all').onclick = (e) => {
+      e.stopPropagation();
+      Object.keys(visibleCats).forEach(k => visibleCats[k] = true);
+      saveFilters();
+      renderPins();
+    };
+    document.getElementById('btn-cats-none').onclick = (e) => {
+      e.stopPropagation();
+      Object.keys(visibleCats).forEach(k => visibleCats[k] = false);
+      saveFilters();
+      renderPins();
+    };
+
+    const addBanner = document.getElementById('add-banner');
+    function setAddMode(on) {
+      addMode = on;
+      if (on) moveMode = false;
+      addBanner.classList.toggle('hidden', !on && !moveMode);
+      addBanner.querySelector('span').textContent = moveMode ? 'Πάτησε τη νέα θέση στον χάρτη' : 'Πάτησε πάνω σε δέντρο ή κενή θέση';
+    }
+    function setMoveMode(on) {
+      moveMode = on;
+      if (on) addMode = false;
+      addBanner.classList.toggle('hidden', !on && !addMode);
+      addBanner.querySelector('span').textContent = 'Πάτησε τη νέα θέση στον χάρτη';
+    }
+    document.getElementById('btn-add-mode').onclick = () => {
+      filterPopover.classList.add('hidden');
+      menuPopover.classList.add('hidden');
+      closeSheet();
+      setAddMode(true);
+    };
+    document.getElementById('btn-cancel-add').onclick = () => { setAddMode(false); setMoveMode(false); };
+
+    const sheet = document.getElementById('tree-sheet');
+    const historyPanel = document.getElementById('history-panel');
+
+    function openSheet(id) {
+      const t = trees.find(x => x.id === id);
+      if (!t) return;
+      selectedId = id;
+      const cat = normalizeType(t.type);
+      const logs = Array.isArray(t.logs) ? t.logs : [];
+      const lastLog = logs.length ? logs[logs.length - 1] : null;
+
+      document.getElementById('sheet-icon').textContent = typeIcon(cat);
+      document.getElementById('sheet-title').value = t.name;
+      document.getElementById('sheet-type').value = cat;
+      document.getElementById('sheet-status').value = t.status;
+      document.getElementById('sheet-notes').value = t.notes || '';
+      document.getElementById('history-count').textContent = logs.length;
+
+      const preview = document.getElementById('latest-log-preview');
+      if (lastLog) {
+        preview.textContent = `Τελευταία εργασία: ${lastLog.cat} • ${lastLog.date}${lastLog.note ? ' • ' + lastLog.note : ''}`;
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+
+      historyPanel.classList.add('hidden');
+      document.getElementById('log-date').value = new Date().toISOString().split('T')[0];
+      renderLogs(t);
+      sheet.classList.remove('closed');
+      renderPins();
+    }
+
+    function closeSheet() { sheet.classList.add('closed'); selectedId = null; renderPins(); }
+
+    document.getElementById('btn-toggle-history').onclick = () => {
+      historyPanel.classList.toggle('hidden');
+    };
+
+    function renderLogs(t) {
+      const list = document.getElementById('log-list');
+      list.innerHTML = '';
+      const logs = Array.isArray(t.logs) ? t.logs : [];
+      document.getElementById('history-count').textContent = logs.length;
+
+      logs.slice().reverse().forEach((log, idx) => {
+        const li = document.createElement('li');
+        li.className = 'p-2.5 rounded-xl bg-white border border-stone-200 flex justify-between items-start gap-2';
+        li.innerHTML = `
+          <div>
+            <span class="font-bold text-stone-800">${log.cat}</span>
+            <span class="text-stone-400 ml-1">${log.date}</span>
+            ${log.bulkId ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">μαζικό</span>' : ''}
+            <div class="text-stone-600 mt-0.5">${log.note || ''}</div>
+          </div>
+          <button type="button" class="text-stone-400 hover:text-red-600 text-xs" data-del="${logs.length - 1 - idx}">✕</button>
+        `;
+        li.querySelector('[data-del]').onclick = () => {
+          t.logs.splice(logs.length - 1 - idx, 1);
+          saveTrees();
+          renderLogs(t);
+        };
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('btn-close-sheet').onclick = closeSheet;
+    document.getElementById('btn-save-tree').onclick = () => {
+      const t = trees.find(x => x.id === selectedId);
+      if (!t) return;
+      t.name = document.getElementById('sheet-title').value.trim() || 'Δέντρο';
+      t.type = normalizeType(document.getElementById('sheet-type').value);
+      t.status = document.getElementById('sheet-status').value;
+      t.notes = document.getElementById('sheet-notes').value.trim();
+      saveTrees();
+      renderPins();
+      closeSheet();
+    };
+    document.getElementById('btn-move-tree').onclick = () => { sheet.classList.add('closed'); setMoveMode(true); };
+    document.getElementById('btn-delete-tree').onclick = () => {
+      if (!confirm('Να διαγραφεί αυτό το σημείο;')) return;
+      trees = trees.filter(x => x.id !== selectedId);
+      saveTrees();
+      closeSheet();
+    };
+    document.getElementById('btn-add-log').onclick = () => {
+      const t = trees.find(x => x.id === selectedId);
+      if (!t) return;
+      const cat = document.getElementById('log-cat').value;
+      const date = document.getElementById('log-date').value;
+      const note = document.getElementById('log-note').value.trim();
+      if (!Array.isArray(t.logs)) t.logs = [];
+      t.logs.push({ cat, date, note });
+      document.getElementById('log-note').value = '';
+      saveTrees();
+      renderLogs(t);
+      openSheet(t.id);
+      historyPanel.classList.remove('hidden');
+    };
+
+    document.getElementById('btn-settings').onclick = () => {
+      filterPopover.classList.add('hidden');
+      menuPopover.classList.add('hidden');
+      modal.classList.remove('hidden');
+    };
+    document.getElementById('btn-close-settings').onclick = () => modal.classList.add('hidden');
+    document.getElementById('btn-export-json').onclick = () => {
+      const blob = new Blob([JSON.stringify({ trees, bulkLogs, visibleCats, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ktima-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+    document.getElementById('import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.trees)) {
+            trees = data.trees.map(t => ({ ...t, type: normalizeType(t.type), logs: Array.isArray(t.logs) ? t.logs : [] }));
+            if (Array.isArray(data.bulkLogs)) {
+              bulkLogs = data.bulkLogs;
+              saveBulkLogs();
+            }
+            if (data.visibleCats && typeof data.visibleCats === 'object') {
+              visibleCats = { ...visibleCats, ...data.visibleCats };
+              saveFilters();
+            }
+            saveTrees();
+            renderPins();
+            alert('Το backup εισήχθη επιτυχώς!');
+            modal.classList.add('hidden');
+          }
+        } catch { alert('Μη έγκυρο αρχείο JSON.'); }
+      };
+      reader.readAsText(file);
+    });
+
+    async function loadWeather() {
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=37.926&longitude=22.992&current=temperature_2m,relative_humidity_2m,rain&daily=precipitation_sum&past_days=6&forecast_days=1&timezone=Europe%2FAthens';
+        const res = await fetch(url);
+        const data = await res.json();
+        const temp = Math.round(data.current.temperature_2m);
+        const hum = data.current.relative_humidity_2m;
+        const rainArr = data.daily.precipitation_sum || [];
+        const rain24 = (rainArr[rainArr.length - 1] || 0).toFixed(1);
+        const rain7d = rainArr.reduce((a, b) => a + (b || 0), 0).toFixed(1);
+        document.getElementById('weather-pill').textContent = `${temp}°C • 24h: ${rain24}mm • 7d: ${rain7d}mm`;
+        document.getElementById('weather-detail').innerHTML = `
+          <div class="font-bold">Ισθμός Κορίνθου (Ζωντανά)</div>
+          <div>Θερμοκρασία: <b>${temp}°C</b> | Υγρασία: <b>${hum}%</b></div>
+          <div>Βροχή 24ώρου: <b>${rain24} mm</b> | Τελευταίες 7 ημέρες: <b>${rain7d} mm</b></div>
+        `;
+      } catch {
+        document.getElementById('weather-pill').textContent = 'Ισθμός Κορίνθου (εκτός σύνδεσης)';
+      }
+    }
+
+    updateBulkBadge();
+    renderPins();
+    loadWeather();
+  </script>
+</body>
+</html>
