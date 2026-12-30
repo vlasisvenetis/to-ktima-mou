@@ -117,6 +117,10 @@
         <span class="text-stone-400">›</span>
       </span>
     </button>
+    <button id="menu-analyses" type="button" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-amber-50 text-xs font-bold flex items-center justify-between">
+      <span>🧪 Αναλύσεις</span>
+      <span class="text-stone-400">›</span>
+    </button>
     <div class="border-t border-stone-200 my-1"></div>
     <button id="menu-open-filters" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-stone-200/70 text-xs font-semibold flex items-center gap-2">
       👁️ Φίλτρα κατηγοριών
@@ -126,7 +130,7 @@
     </button>
   </div>
 
-  <!-- Bulk Hub Modal (Πότισμα, Ράντισμα, Λίπανση & Ιστορικό) -->
+  <!-- Bulk Hub Modal (Πότισμα, Ράντισμα, Λίπανση, Κλάδεμα & Ιστορικό) -->
   <div id="bulk-hub-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-[#faf7f2] rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3 max-h-[84dvh] flex flex-col">
       <div class="flex items-center justify-between">
@@ -134,18 +138,18 @@
         <button id="btn-close-bulk-hub" type="button" class="w-8 h-8 rounded-full bg-stone-200 text-stone-700 font-bold">✕</button>
       </div>
 
-      <div class="grid grid-cols-3 gap-2">
-        <button id="hub-water" type="button" class="py-3 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold flex flex-col items-center gap-1">
-          <span class="text-base">💧</span>
-          <span>Πότισμα</span>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="hub-water" type="button" class="py-2.5 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold flex items-center justify-center gap-1.5">
+          <span>💧</span><span>Πότισμα</span>
         </button>
-        <button id="hub-spray" type="button" class="py-3 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex flex-col items-center gap-1">
-          <span class="text-base">🚿</span>
-          <span>Ράντισμα</span>
+        <button id="hub-spray" type="button" class="py-2.5 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center justify-center gap-1.5">
+          <span>🚿</span><span>Ράντισμα</span>
         </button>
-        <button id="hub-fert" type="button" class="py-3 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold flex flex-col items-center gap-1">
-          <span class="text-base">🌱</span>
-          <span>Λίπανση</span>
+        <button id="hub-fert" type="button" class="py-2.5 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold flex items-center justify-center gap-1.5">
+          <span>🌱</span><span>Λίπανση</span>
+        </button>
+        <button id="hub-prune" type="button" class="py-2.5 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-900 text-xs font-bold flex items-center justify-center gap-1.5">
+          <span>✂️</span><span>Κλάδεμα</span>
         </button>
       </div>
 
@@ -194,6 +198,76 @@
       <button id="btn-apply-bulk" type="button" class="w-full py-2.5 rounded-xl bg-[#263829] text-white text-sm font-semibold">
         Καταχώρηση σε όλα τα δέντρα
       </button>
+    </div>
+  </div>
+
+  <!-- Analyses Modal (Εδαφολογική & Φυλλοδιαγνωστική + Ρεπορτ) -->
+  <div id="analyses-modal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-3">
+    <div class="bg-[#faf7f2] rounded-2xl w-full max-w-2xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[90dvh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-stone-800 text-base">🧪 Αναλύσεις & Ρεπορτ</h3>
+        <button id="btn-close-analyses" type="button" class="w-8 h-8 rounded-full bg-stone-200 text-stone-700 font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="tab-soil" type="button" class="py-2 rounded-xl bg-[#263829] text-white text-xs font-bold">🪨 Εδαφολογική</button>
+        <button id="tab-leaf" type="button" class="py-2 rounded-xl bg-stone-200 text-stone-700 text-xs font-bold">🍃 Φυλλοδιαγνωστική</button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button id="sub-form" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">✏️ Καταχώρηση</button>
+        <button id="sub-report" type="button" class="px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold">📊 Ρεπορτ (στήλες)</button>
+        <select id="analysis-record-select" class="hidden ml-auto rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs max-w-full"></select>
+      </div>
+
+      <!-- Form view -->
+      <div id="analysis-form-view" class="overflow-y-auto space-y-3 pr-1 flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-stone-500 mb-1">Ημερομηνία διάγνωσης</label>
+            <input id="analysis-date" type="date" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-stone-500 mb-1">Κατηγορία / Τομέας</label>
+            <select id="analysis-cat" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs">
+              <option value="all">🌿 Όλο το κτήμα</option>
+              <option value="olive">🟢 Ελιές</option>
+              <option value="citrus">🟠 Εσπεριδοειδή</option>
+              <option value="fruit">🔵 Οπωροφόρα</option>
+              <option value="vine">🔴 Κλήματα / Αμπέλια</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-stone-500 mb-1">Εργαστήριο / Σημείωση</label>
+            <input id="analysis-lab" type="text" placeholder="π.χ. Chema, Δείγμα #1" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div id="analysis-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+
+        <div class="flex items-center justify-between pt-2">
+          <button id="btn-delete-analysis" type="button" class="hidden px-3 py-2 rounded-xl bg-red-100 text-red-700 text-xs font-bold">Διαγραφή επιλεγμένης</button>
+          <button id="btn-save-analysis" type="button" class="ml-auto px-4 py-2.5 rounded-xl bg-[#263829] text-white text-xs font-bold">💾 Αποθήκευση ανάλυσης</button>
+        </div>
+      </div>
+
+      <!-- Report view -->
+      <div id="analysis-report-view" class="hidden overflow-y-auto flex-1 space-y-2">
+        <div id="report-meta" class="text-xs text-stone-600 bg-white rounded-xl p-2.5 border border-stone-200"></div>
+        <div class="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-stone-100 text-stone-700 font-bold">
+              <tr>
+                <th class="p-2 border-b border-stone-200">Παράμετρος</th>
+                <th class="p-2 border-b border-stone-200">Διάγνωση</th>
+                <th class="p-2 border-b border-stone-200">Επιθυμητό όριο</th>
+                <th class="p-2 border-b border-stone-200">Εικόνα</th>
+              </tr>
+            </thead>
+            <tbody id="report-tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -336,7 +410,7 @@
           <input id="import-json" type="file" accept="application/json" class="hidden" />
         </label>
       </div>
-      <p class="text-[11px] text-stone-500">Τα σημεία και το ιστορικό μένουν στη συσκευή σου. Κράτα backup JSON πριν αλλάξεις συσκευή ή browser.</p>
+      <p class="text-[11px] text-stone-500">Τα σημεία, το ιστορικό και οι αναλύσεις μένουν στη συσκευή σου. Κράτα backup JSON πριν αλλάξεις συσκευή ή browser.</p>
     </div>
   </div>
 
@@ -344,6 +418,7 @@
     const STORAGE_KEY = 'ktima_trees_v2';
     const FILTER_KEY = 'ktima_cat_filters_v1';
     const BULK_KEY = 'ktima_bulk_logs_v1';
+    const ANALYSES_KEY = 'ktima_analyses_v1';
 
     const CATEGORIES = {
       olive:  { label: 'Ελιές',              icon: '🟢', swatch: '#22c55e' },
@@ -356,8 +431,45 @@
     const BULK_META = {
       'Πότισμα': { icon: '💧', title: 'Μαζικό Πότισμα ανά κατηγορία' },
       'Ράντισμα': { icon: '🚿', title: 'Μαζικό Ράντισμα ανά κατηγορία' },
-      'Λίπανση':  { icon: '🌱', title: 'Μαζική Λίπανση ανά κατηγορία' }
+      'Λίπανση':  { icon: '🌱', title: 'Μαζική Λίπανση ανά κατηγορία' },
+      'Κλάδεμα':  { icon: '✂️', title: 'Μαζικό Κλάδεμα ανά κατηγορία' }
     };
+
+    const SOIL_PARAMS = [
+      { key: 'texture', label: 'Μηχανική σύσταση', unit: '', target: 'Αργιλοπηλώδες', min: null, max: null },
+      { key: 'ph', label: 'pH', unit: '', target: '6.5 - 7.8', min: 6.5, max: 7.8 },
+      { key: 'ec', label: 'Αγωγιμότητα', unit: 'mS/cm', target: '< 1.5', min: null, max: 1.5 },
+      { key: 'cl', label: 'Χλωριούχα (Cl-)', unit: 'meq/L', target: '< 4.0', min: null, max: 4.0 },
+      { key: 'n_total', label: 'Ολικό άζωτο (N)', unit: '%', target: '0.12 - 0.20', min: 0.12, max: 0.20 },
+      { key: 'p', label: 'Φώσφορος (P)', unit: 'ppm', target: '15 - 40', min: 15, max: 40 },
+      { key: 'k', label: 'Κάλιο (K)', unit: 'ppm', target: '180 - 300', min: 180, max: 300 },
+      { key: 'b', label: 'Βόριο (B)', unit: 'ppm', target: '0.5 - 2.0', min: 0.5, max: 2.0 },
+      { key: 'caco3_total', label: 'Ολικό ανθρακικό ασβέστιο', unit: '%', target: '< 15', min: null, max: 15 },
+      { key: 'caco3_active', label: 'Ενεργό ανθρακικό ασβέστιο', unit: '%', target: '< 6', min: null, max: 6 },
+      { key: 'ca', label: 'Ασβέστιο (Ca)', unit: 'ppm', target: '1500 - 3500', min: 1500, max: 3500 },
+      { key: 'mn', label: 'Μαγγάνιο (Mn)', unit: 'ppm', target: '5 - 25', min: 5, max: 25 },
+      { key: 'mg', label: 'Μαγνήσιο (Mg)', unit: 'ppm', target: '120 - 300', min: 120, max: 300 },
+      { key: 'fe', label: 'Σίδηρος (Fe)', unit: 'ppm', target: '4.5 - 20', min: 4.5, max: 20 },
+      { key: 'cu', label: 'Χαλκός (Cu)', unit: 'ppm', target: '1.0 - 10', min: 1.0, max: 10 },
+      { key: 'zn', label: 'Ψευδάργυρος (Zn)', unit: 'ppm', target: '1.0 - 5.0', min: 1.0, max: 5.0 },
+      { key: 'na', label: 'Νάτριο (Na)', unit: 'meq/L', target: '< 3.0', min: null, max: 3.0 },
+      { key: 'om', label: 'Οργανική ουσία', unit: '%', target: '2.0 - 4.0', min: 2.0, max: 4.0 }
+    ];
+
+    const LEAF_PARAMS = [
+      { key: 'n', label: 'Άζωτο (N)', unit: '%', target: '1.5 - 2.0', min: 1.5, max: 2.0 },
+      { key: 'p', label: 'Φώσφορος (P)', unit: '%', target: '0.10 - 0.30', min: 0.10, max: 0.30 },
+      { key: 'k', label: 'Κάλιο (K)', unit: '%', target: '0.8 - 1.2', min: 0.8, max: 1.2 },
+      { key: 'b', label: 'Βόριο (B)', unit: 'ppm', target: '19 - 150', min: 19, max: 150 },
+      { key: 'ca', label: 'Ασβέστιο (Ca)', unit: '%', target: '1.0 - 3.0', min: 1.0, max: 3.0 },
+      { key: 'mn', label: 'Μαγγάνιο (Mn)', unit: 'ppm', target: '20 - 100', min: 20, max: 100 },
+      { key: 'mg', label: 'Μαγνήσιο (Mg)', unit: '%', target: '0.10 - 0.30', min: 0.10, max: 0.30 },
+      { key: 'fe', label: 'Σίδηρος (Fe)', unit: 'ppm', target: '50 - 250', min: 50, max: 250 },
+      { key: 'cu', label: 'Χαλκός (Cu)', unit: 'ppm', target: '4 - 20', min: 4, max: 20 },
+      { key: 'zn', label: 'Ψευδάργυρος (Zn)', unit: 'ppm', target: '10 - 50', min: 10, max: 50 },
+      { key: 'moisture', label: 'Υγρασία', unit: '%', target: '50 - 65', min: 50, max: 65 },
+      { key: 'ash', label: 'Τέφρα', unit: '%', target: '4 - 8', min: 4, max: 8 }
+    ];
 
     function normalizeType(type) {
       if (type === 'orange') return 'citrus';
@@ -388,6 +500,17 @@
       bulkLogs = [];
     }
 
+    let analyses = { soil: [], leaf: [] };
+    try {
+      const savedA = JSON.parse(localStorage.getItem(ANALYSES_KEY) || 'null');
+      if (savedA && typeof savedA === 'object') {
+        analyses = {
+          soil: Array.isArray(savedA.soil) ? savedA.soil : [],
+          leaf: Array.isArray(savedA.leaf) ? savedA.leaf : []
+        };
+      }
+    } catch {}
+
     let visibleCats = { olive: true, citrus: true, fruit: true, vine: true, empty: true };
     try {
       const savedFilters = JSON.parse(localStorage.getItem(FILTER_KEY) || 'null');
@@ -401,6 +524,10 @@
     let moveMode = false;
     let bulkActionType = 'Πότισμα';
 
+    let analysisType = 'soil';
+    let analysisSubView = 'form';
+    let selectedAnalysisId = null;
+
     const viewport = document.getElementById('viewport');
     const stage = document.getElementById('map-stage');
     const farmImg = document.getElementById('farm-img');
@@ -411,6 +538,7 @@
     const menuPopover = document.getElementById('menu-popover');
     const bulkHubModal = document.getElementById('bulk-hub-modal');
     const bulkModal = document.getElementById('bulk-modal');
+    const analysesModal = document.getElementById('analyses-modal');
     const modal = document.getElementById('settings-modal');
 
     let imgW = 1080;
@@ -503,6 +631,7 @@
         e.target.closest('#settings-modal') ||
         e.target.closest('#bulk-modal') ||
         e.target.closest('#bulk-hub-modal') ||
+        e.target.closest('#analyses-modal') ||
         e.target.closest('#filter-popover') ||
         e.target.closest('#menu-popover')
       ) return;
@@ -598,6 +727,9 @@
       try { localStorage.setItem(BULK_KEY, JSON.stringify(bulkLogs)); } catch {}
       updateBulkBadge();
     }
+    function saveAnalyses() {
+      try { localStorage.setItem(ANALYSES_KEY, JSON.stringify(analyses)); } catch {}
+    }
     function updateBulkBadge() {
       const badge = document.getElementById('bulk-history-badge');
       if (badge) badge.textContent = String(bulkLogs.length);
@@ -632,6 +764,7 @@
     document.getElementById('hub-water').onclick = () => openBulkModal('Πότισμα');
     document.getElementById('hub-spray').onclick = () => openBulkModal('Ράντισμα');
     document.getElementById('hub-fert').onclick = () => openBulkModal('Λίπανση');
+    document.getElementById('hub-prune').onclick = () => openBulkModal('Κλάδεμα');
     document.getElementById('btn-close-bulk').onclick = () => bulkModal.classList.add('hidden');
 
     document.getElementById('btn-apply-bulk').onclick = () => {
@@ -722,6 +855,188 @@
         list.appendChild(li);
       });
     }
+
+    // Analyses logic
+    function getParamsForType(type) {
+      return type === 'soil' ? SOIL_PARAMS : LEAF_PARAMS;
+    }
+
+    function renderAnalysisSelect() {
+      const sel = document.getElementById('analysis-record-select');
+      const list = analyses[analysisType] || [];
+      sel.innerHTML = '';
+      if (!list.length) {
+        sel.classList.add('hidden');
+        selectedAnalysisId = null;
+        document.getElementById('btn-delete-analysis').classList.add('hidden');
+        return;
+      }
+      sel.classList.remove('hidden');
+      list.slice().reverse().forEach(rec => {
+        const opt = document.createElement('option');
+        opt.value = rec.id;
+        const catTxt = rec.cat === 'all' ? 'Όλο το κτήμα' : (CATEGORIES[rec.cat]?.label || rec.cat);
+        opt.textContent = `${rec.date} • ${catTxt}${rec.lab ? ' • ' + rec.lab : ''}`;
+        sel.appendChild(opt);
+      });
+      if (!selectedAnalysisId || !list.some(r => r.id === selectedAnalysisId)) {
+        selectedAnalysisId = list[list.length - 1].id;
+      }
+      sel.value = selectedAnalysisId;
+      document.getElementById('btn-delete-analysis').classList.remove('hidden');
+    }
+
+    function renderAnalysisFields(record = null) {
+      const params = getParamsForType(analysisType);
+      const container = document.getElementById('analysis-fields');
+      container.innerHTML = '';
+      const values = record?.values || {};
+      const targets = record?.targets || {};
+
+      params.forEach(p => {
+        const box = document.createElement('div');
+        box.className = 'p-2.5 rounded-xl bg-white border border-stone-200 space-y-1.5';
+        box.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-stone-800">
+            <span>${p.label}</span>
+            <span class="text-[10px] text-stone-400">${p.unit || ''}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <input type="text" data-val="${p.key}" value="${values[p.key] ?? ''}" placeholder="Τιμή διάγνωσης" class="rounded-lg border border-stone-300 px-2 py-1.5 text-xs" />
+            <input type="text" data-tgt="${p.key}" value="${targets[p.key] ?? p.target}" placeholder="Επιθυμητό όριο" class="rounded-lg border border-stone-200 bg-stone-50 px-2 py-1.5 text-xs text-stone-600" />
+          </div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function evaluateStatus(rawVal, min, max) {
+      const num = parseFloat(String(rawVal || '').replace(',', '.'));
+      if (Number.isNaN(num)) return { text: '—', cls: 'text-stone-400' };
+      if (min !== null && num < min) return { text: '⬇️ Χαμηλό', cls: 'text-amber-700 font-bold' };
+      if (max !== null && num > max) return { text: '⬆️ Υψηλό', cls: 'text-red-700 font-bold' };
+      return { text: '✅ Εντός', cls: 'text-emerald-700 font-bold' };
+    }
+
+    function renderAnalysisReport() {
+      const list = analyses[analysisType] || [];
+      const rec = list.find(r => r.id === selectedAnalysisId) || list[list.length - 1];
+      const metaEl = document.getElementById('report-meta');
+      const tbody = document.getElementById('report-tbody');
+      tbody.innerHTML = '';
+
+      if (!rec) {
+        metaEl.textContent = 'Δεν υπάρχει καταχωρημένη ανάλυση για αυτή την κατηγορία.';
+        return;
+      }
+
+      const catTxt = rec.cat === 'all' ? 'Όλο το κτήμα' : (CATEGORIES[rec.cat]?.label || rec.cat);
+      const typeTxt = analysisType === 'soil' ? 'Εδαφολογική' : 'Φυλλοδιαγνωστική';
+      metaEl.innerHTML = `<b>${typeTxt}</b> • Ημερομηνία: <b>${rec.date}</b> • Τομέας: <b>${catTxt}</b>${rec.lab ? ` • ${rec.lab}` : ''}`;
+
+      const params = getParamsForType(analysisType);
+      params.forEach(p => {
+        const val = rec.values?.[p.key] ?? '';
+        const tgt = rec.targets?.[p.key] ?? p.target;
+        const st = evaluateStatus(val, p.min, p.max);
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-stone-100';
+        tr.innerHTML = `
+          <td class="p-2 font-semibold text-stone-800">${p.label}</td>
+          <td class="p-2 text-stone-700">${val || '—'} ${val && p.unit ? p.unit : ''}</td>
+          <td class="p-2 text-stone-500">${tgt} ${p.unit ? p.unit : ''}</td>
+          <td class="p-2 ${st.cls}">${st.text}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function refreshAnalysesUI() {
+      const tabSoil = document.getElementById('tab-soil');
+      const tabLeaf = document.getElementById('tab-leaf');
+      tabSoil.className = analysisType === 'soil'
+        ? 'py-2 rounded-xl bg-[#263829] text-white text-xs font-bold'
+        : 'py-2 rounded-xl bg-stone-200 text-stone-700 text-xs font-bold';
+      tabLeaf.className = analysisType === 'leaf'
+        ? 'py-2 rounded-xl bg-[#263829] text-white text-xs font-bold'
+        : 'py-2 rounded-xl bg-stone-200 text-stone-700 text-xs font-bold';
+
+      const subForm = document.getElementById('sub-form');
+      const subReport = document.getElementById('sub-report');
+      subForm.className = analysisSubView === 'form'
+        ? 'px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold'
+        : 'px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold';
+      subReport.className = analysisSubView === 'report'
+        ? 'px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold'
+        : 'px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold';
+
+      renderAnalysisSelect();
+      const rec = (analyses[analysisType] || []).find(r => r.id === selectedAnalysisId) || null;
+
+      if (rec) {
+        document.getElementById('analysis-date').value = rec.date || new Date().toISOString().split('T')[0];
+        document.getElementById('analysis-cat').value = rec.cat || 'all';
+        document.getElementById('analysis-lab').value = rec.lab || '';
+      } else {
+        document.getElementById('analysis-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('analysis-cat').value = 'all';
+        document.getElementById('analysis-lab').value = '';
+      }
+
+      renderAnalysisFields(rec);
+      document.getElementById('analysis-form-view').classList.toggle('hidden', analysisSubView !== 'form');
+      document.getElementById('analysis-report-view').classList.toggle('hidden', analysisSubView !== 'report');
+      if (analysisSubView === 'report') renderAnalysisReport();
+    }
+
+    document.getElementById('menu-analyses').onclick = () => {
+      menuPopover.classList.add('hidden');
+      analysisSubView = 'form';
+      refreshAnalysesUI();
+      analysesModal.classList.remove('hidden');
+    };
+    document.getElementById('btn-close-analyses').onclick = () => analysesModal.classList.add('hidden');
+    document.getElementById('tab-soil').onclick = () => { analysisType = 'soil'; selectedAnalysisId = null; refreshAnalysesUI(); };
+    document.getElementById('tab-leaf').onclick = () => { analysisType = 'leaf'; selectedAnalysisId = null; refreshAnalysesUI(); };
+    document.getElementById('sub-form').onclick = () => { analysisSubView = 'form'; refreshAnalysesUI(); };
+    document.getElementById('sub-report').onclick = () => { analysisSubView = 'report'; refreshAnalysesUI(); };
+    document.getElementById('analysis-record-select').onchange = (e) => {
+      selectedAnalysisId = e.target.value;
+      refreshAnalysesUI();
+    };
+
+    document.getElementById('btn-save-analysis').onclick = () => {
+      const date = document.getElementById('analysis-date').value || new Date().toISOString().split('T')[0];
+      const cat = document.getElementById('analysis-cat').value;
+      const lab = document.getElementById('analysis-lab').value.trim();
+
+      const values = {};
+      const targets = {};
+      document.querySelectorAll('#analysis-fields [data-val]').forEach(inp => {
+        const v = inp.value.trim();
+        if (v !== '') values[inp.dataset.val] = v;
+      });
+      document.querySelectorAll('#analysis-fields [data-tgt]').forEach(inp => {
+        const t = inp.value.trim();
+        if (t !== '') targets[inp.dataset.tgt] = t;
+      });
+
+      const id = 'an_' + Date.now();
+      analyses[analysisType].push({ id, date, cat, lab, values, targets });
+      selectedAnalysisId = id;
+      saveAnalyses();
+      analysisSubView = 'report';
+      refreshAnalysesUI();
+    };
+
+    document.getElementById('btn-delete-analysis').onclick = () => {
+      if (!selectedAnalysisId) return;
+      if (!confirm('Να διαγραφεί αυτή η ανάλυση;')) return;
+      analyses[analysisType] = (analyses[analysisType] || []).filter(r => r.id !== selectedAnalysisId);
+      selectedAnalysisId = null;
+      saveAnalyses();
+      refreshAnalysesUI();
+    };
 
     document.getElementById('menu-open-filters').onclick = () => {
       menuPopover.classList.add('hidden');
@@ -937,7 +1252,7 @@
     };
     document.getElementById('btn-close-settings').onclick = () => modal.classList.add('hidden');
     document.getElementById('btn-export-json').onclick = () => {
-      const blob = new Blob([JSON.stringify({ trees, bulkLogs, visibleCats, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ trees, bulkLogs, analyses, visibleCats, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -958,6 +1273,13 @@
             if (Array.isArray(data.bulkLogs)) {
               bulkLogs = data.bulkLogs;
               saveBulkLogs();
+            }
+            if (data.analyses && typeof data.analyses === 'object') {
+              analyses = {
+                soil: Array.isArray(data.analyses.soil) ? data.analyses.soil : [],
+                leaf: Array.isArray(data.analyses.leaf) ? data.analyses.leaf : []
+              };
+              saveAnalyses();
             }
             if (data.visibleCats && typeof data.visibleCats === 'object') {
               visibleCats = { ...visibleCats, ...data.visibleCats };
