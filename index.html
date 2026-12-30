@@ -51,30 +51,31 @@
     }
     .tree-pin::after {
       content: "";
-      width: 10px;
-      height: 10px;
+      width: 30px;
+      height: 30px;
       border-radius: 9999px;
-      border: 2px solid rgba(255,255,255,0.92);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
     .tree-pin.hidden-cat {
       display: none;
     }
     .tree-pin.selected::after,
     .tree-pin:hover::after {
-      transform: scale(1.45);
-      box-shadow: 0 0 0 4px rgba(255,255,255,0.35);
+      transform: scale(1.16);
+      border-width: 2.5px;
+      border-color: #ffffff;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.25);
     }
-    .pin-olive::after { background: #6b8e23; }
-    .pin-citrus::after { background: #f59e0b; }
-    .pin-fruit::after { background: #10b981; }
-    .pin-vine::after { background: #9333ea; }
-    .pin-empty::after {
-      background: transparent;
+    .pin-olive::after  { background: rgba(34, 197, 94, 0.30); }
+    .pin-citrus::after { background: rgba(249, 115, 22, 0.30); }
+    .pin-fruit::after  { background: rgba(59, 130, 246, 0.30); }
+    .pin-vine::after   { background: rgba(239, 68, 68, 0.30); }
+    .pin-empty::after  {
+      background: rgba(255, 255, 255, 0.28);
       border-style: dashed;
-      border-color: #fff;
-      width: 14px;
-      height: 14px;
+      border-color: rgba(255, 255, 255, 0.9);
     }
     .bottom-sheet {
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -96,8 +97,9 @@
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btn-upload" type="button" title="Εναλλακτική τοπική κάτοψη" class="px-2.5 py-1.5 rounded-lg bg-[#d97706] hover:bg-[#b45309] text-white text-xs font-semibold flex items-center gap-1">
-        🖼️ <span class="hidden sm:inline">Κάτοψη</span>
+      <button id="btn-menu" type="button" title="Μενού" class="px-2.5 h-8 rounded-lg bg-[#354c38] hover:bg-[#415d45] flex items-center gap-1.5 text-xs font-semibold">
+        <span>☰</span>
+        <span class="hidden sm:inline">Μενού</span>
       </button>
       <button id="btn-settings" type="button" title="Ρυθμίσεις / Backup" class="w-8 h-8 rounded-lg bg-[#354c38] hover:bg-[#415d45] flex items-center justify-center text-sm">
         ⚙️
@@ -105,6 +107,21 @@
     </div>
     <input id="file-input" type="file" accept="image/*" class="hidden" />
   </header>
+
+  <div id="menu-popover" class="hidden fixed top-16 right-3 bg-[#faf7f2] text-stone-800 rounded-2xl p-2.5 shadow-2xl border border-stone-200 z-40 w-56 space-y-1">
+    <div class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-400">Μενού εντολών</div>
+    <button id="menu-reset-view" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-stone-200/70 text-xs font-semibold flex items-center gap-2">
+      ⟲ Επαναφορά κάτοψης
+    </button>
+    <button id="menu-open-filters" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-stone-200/70 text-xs font-semibold flex items-center gap-2">
+      👁️ Φίλτρα κατηγοριών
+    </button>
+    <button id="menu-open-settings" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-stone-200/70 text-xs font-semibold flex items-center gap-2">
+      💾 Backup / Καιρός
+    </button>
+    <div class="border-t border-stone-200 my-1"></div>
+    <div class="px-3 py-1.5 text-[11px] text-stone-400 italic">Χώρος για μελλοντικές εντολές</div>
+  </div>
 
   <main id="viewport">
     <div id="map-stage">
@@ -116,11 +133,8 @@
       <div class="text-4xl mb-3">🗺️</div>
       <h2 class="text-lg font-bold mb-1">Δεν βρέθηκε το map.jpg</h2>
       <p id="img-status-msg" class="text-sm text-emerald-100/80 mb-4 max-w-xs">
-        Ανέβασε την κάτοψη ως <b>map.jpg</b> στον ίδιο φάκελο με το <b>index.html</b> στο GitHub, ή διάλεξε προσωρινά εικόνα από τη συσκευή σου.
+        Ανέβασε την κάτοψη ως <b>map.jpg</b> στον ίδιο φάκελο με το <b>index.html</b> στο GitHub.
       </p>
-      <button type="button" onclick="document.getElementById('file-input').click()" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 font-semibold text-sm shadow">
-        Επιλογή Εικόνας
-      </button>
     </div>
 
     <div id="filter-popover" class="hidden fixed bottom-20 left-3 bg-white/95 backdrop-blur rounded-2xl p-3 shadow-2xl border border-stone-200 z-30 w-64 space-y-2">
@@ -166,7 +180,7 @@
   <section id="tree-sheet" class="bottom-sheet closed fixed bottom-0 left-0 right-0 bg-[#faf7f2] rounded-t-3xl shadow-2xl z-40 max-h-[82dvh] flex flex-col border-t border-stone-200">
     <div class="flex items-center justify-between px-4 py-3 border-b border-stone-200">
       <div class="flex items-center gap-2 min-w-0">
-        <span id="sheet-icon" class="text-xl">🫒</span>
+        <span id="sheet-icon" class="text-xl">🟢</span>
         <input id="sheet-title" type="text" class="font-bold text-stone-800 bg-transparent border-b border-transparent focus:border-amber-600 focus:outline-none text-base w-full" />
       </div>
       <button id="btn-close-sheet" type="button" class="w-8 h-8 rounded-full bg-stone-200/80 text-stone-700 font-bold">✕</button>
@@ -177,11 +191,11 @@
         <div>
           <label class="block text-[11px] font-semibold text-stone-500 mb-1">Κατηγορία</label>
           <select id="sheet-type" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
-            <option value="olive">🫒 Ελιές</option>
-            <option value="citrus">🍊 Εσπεριδοειδή</option>
-            <option value="fruit">🍏 Οπωροφόρα</option>
-            <option value="vine">🍇 Κλήματα</option>
-            <option value="empty">⭕ Κενή θέση</option>
+            <option value="olive">🟢 Ελιές</option>
+            <option value="citrus">🟠 Εσπεριδοειδή</option>
+            <option value="fruit">🔵 Οπωροφόρα</option>
+            <option value="vine">🔴 Κλήματα / Αμπέλια</option>
+            <option value="empty">⚪ Κενή θέση</option>
           </select>
         </div>
         <div>
@@ -191,7 +205,7 @@
             <option value="Χρειάζεται φροντίδα">⚠️ Θέλει φροντίδα</option>
             <option value="Ασθένεια">🩺 Ασθένεια</option>
             <option value="Νεοφυτεμένο">🌱 Νεοφυτεμένο</option>
-            <option value="Κενή θέση">⭕ Κενή θέση</option>
+            <option value="Κενή θέση">⚪ Κενή θέση</option>
           </select>
         </div>
       </div>
@@ -257,11 +271,11 @@
     const FILTER_KEY = 'ktima_cat_filters_v1';
 
     const CATEGORIES = {
-      olive:  { label: 'Ελιές',        icon: '🫒' },
-      citrus: { label: 'Εσπεριδοειδή', icon: '🍊' },
-      fruit:  { label: 'Οπωροφόρα',    icon: '🍏' },
-      vine:   { label: 'Κλήματα',      icon: '🍇' },
-      empty:  { label: 'Κενή θέση',    icon: '⭕' }
+      olive:  { label: 'Ελιές',              icon: '🟢', swatch: '#22c55e' },
+      citrus: { label: 'Εσπεριδοειδή',       icon: '🟠', swatch: '#f97316' },
+      fruit:  { label: 'Οπωροφόρα',          icon: '🔵', swatch: '#3b82f6' },
+      vine:   { label: 'Κλήματα / Αμπέλια',  icon: '🔴', swatch: '#ef4444' },
+      empty:  { label: 'Κενή θέση',          icon: '⚪', swatch: '#ffffff' }
     };
 
     function normalizeType(type) {
@@ -304,6 +318,7 @@
     const noImgOverlay = document.getElementById('no-image-overlay');
     const imgStatusMsg = document.getElementById('img-status-msg');
     const filterPopover = document.getElementById('filter-popover');
+    const menuPopover = document.getElementById('menu-popover');
 
     let imgW = 1080;
     let imgH = 1920;
@@ -378,7 +393,7 @@
     farmImg.onerror = () => {
       farmImg.classList.add('hidden');
       noImgOverlay.classList.remove('hidden');
-      imgStatusMsg.innerHTML = 'Δεν βρέθηκε το <b>map.jpg</b> δίπλα στο <b>index.html</b>. Ανέβασέ το στο GitHub ή επίλεξε προσωρινά εικόνα από τη συσκευή.';
+      imgStatusMsg.innerHTML = 'Δεν βρέθηκε το <b>map.jpg</b> δίπλα στο <b>index.html</b>.';
     };
 
     window.addEventListener('resize', applyTransform);
@@ -393,9 +408,11 @@
         e.target.closest('button') ||
         e.target.closest('#tree-sheet') ||
         e.target.closest('#settings-modal') ||
-        e.target.closest('#filter-popover')
+        e.target.closest('#filter-popover') ||
+        e.target.closest('#menu-popover')
       ) return;
       filterPopover.classList.add('hidden');
+      menuPopover.classList.add('hidden');
       viewport.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       movedDuringTap = false;
@@ -484,14 +501,24 @@
     document.getElementById('btn-zoom-out').onclick = () => zoomAt(0.8, viewport.clientWidth / 2, viewport.clientHeight / 2);
     document.getElementById('btn-reset-zoom').onclick = resetView;
 
-    const fileInput = document.getElementById('file-input');
-    document.getElementById('btn-upload').onclick = () => fileInput.click();
-    fileInput.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      e.target.value = '';
-      if (!file || !file.type.startsWith('image/')) return;
-      farmImg.src = URL.createObjectURL(file);
-    });
+    document.getElementById('btn-menu').onclick = (e) => {
+      e.stopPropagation();
+      filterPopover.classList.add('hidden');
+      menuPopover.classList.toggle('hidden');
+    };
+    document.getElementById('menu-reset-view').onclick = () => {
+      menuPopover.classList.add('hidden');
+      resetView();
+    };
+    document.getElementById('menu-open-filters').onclick = () => {
+      menuPopover.classList.add('hidden');
+      filterPopover.classList.remove('hidden');
+      renderFilterUI();
+    };
+    document.getElementById('menu-open-settings').onclick = () => {
+      menuPopover.classList.add('hidden');
+      modal.classList.remove('hidden');
+    };
 
     function saveTrees() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trees)); } catch {} }
     function saveFilters() { try { localStorage.setItem(FILTER_KEY, JSON.stringify(visibleCats)); } catch {} }
@@ -511,7 +538,10 @@
           on ? 'bg-emerald-50 border-emerald-300 text-stone-800' : 'bg-stone-100 border-stone-200 text-stone-400'
         }`;
         btn.innerHTML = `
-          <span>${meta.icon} ${meta.label} <span class="text-[10px] opacity-70">(${count})</span></span>
+          <span class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full border border-stone-400/50 inline-block" style="background:${meta.swatch}"></span>
+            <span>${meta.label} <span class="text-[10px] opacity-70">(${count})</span></span>
+          </span>
           <span>${on ? 'Εμφάνιση' : 'Κρυφό'}</span>
         `;
       });
@@ -527,8 +557,8 @@
         el.className = `tree-pin pin-${cat} ${t.id === selectedId ? 'selected' : ''} ${isHidden ? 'hidden-cat' : ''}`;
         el.style.left = t.x + '%';
         el.style.top = t.y + '%';
-        el.style.width = '44px';
-        el.style.height = '44px';
+        el.style.width = '54px';
+        el.style.height = '54px';
         el.title = t.name;
         el.onclick = (ev) => {
           ev.stopPropagation();
@@ -542,6 +572,7 @@
 
     document.getElementById('btn-toggle-filter').onclick = (e) => {
       e.stopPropagation();
+      menuPopover.classList.add('hidden');
       filterPopover.classList.toggle('hidden');
       renderFilterUI();
     };
@@ -582,6 +613,7 @@
     }
     document.getElementById('btn-add-mode').onclick = () => {
       filterPopover.classList.add('hidden');
+      menuPopover.classList.add('hidden');
       closeSheet();
       setAddMode(true);
     };
@@ -662,6 +694,7 @@
     const modal = document.getElementById('settings-modal');
     document.getElementById('btn-settings').onclick = () => {
       filterPopover.classList.add('hidden');
+      menuPopover.classList.add('hidden');
       modal.classList.remove('hidden');
     };
     document.getElementById('btn-close-settings').onclick = () => modal.classList.add('hidden');
