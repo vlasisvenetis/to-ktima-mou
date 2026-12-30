@@ -110,23 +110,14 @@
 
   <!-- Menu Popover -->
   <div id="menu-popover" class="hidden fixed top-16 right-3 bg-[#faf7f2] text-stone-800 rounded-2xl p-2.5 shadow-2xl border border-stone-200 z-40 w-64 space-y-1">
-    <div class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-400">Μαζικές ενέργειες</div>
-    <button id="menu-bulk-water" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-50 text-xs font-semibold flex items-center justify-between">
-      <span>💧 Πότισμα</span>
-      <span class="text-stone-400">›</span>
-    </button>
-    <button id="menu-bulk-spray" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-50 text-xs font-semibold flex items-center justify-between">
-      <span>🚿 Ράντισμα</span>
-      <span class="text-stone-400">›</span>
-    </button>
-    <button id="menu-bulk-history" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-stone-200/70 text-xs font-semibold flex items-center justify-between">
-      <span>📜 Ιστορικό μαζικών</span>
-      <span id="bulk-history-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-stone-200 text-stone-700">0</span>
+    <button id="menu-bulk-hub" type="button" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-emerald-50 text-xs font-bold flex items-center justify-between">
+      <span>📦 Μαζικές εργασίες</span>
+      <span class="flex items-center gap-1.5">
+        <span id="bulk-history-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-stone-200 text-stone-700">0</span>
+        <span class="text-stone-400">›</span>
+      </span>
     </button>
     <div class="border-t border-stone-200 my-1"></div>
-    <button id="menu-reset-view" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-stone-200/70 text-xs font-semibold flex items-center gap-2">
-      ⟲ Επαναφορά κάτοψης
-    </button>
     <button id="menu-open-filters" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-stone-200/70 text-xs font-semibold flex items-center gap-2">
       👁️ Φίλτρα κατηγοριών
     </button>
@@ -135,7 +126,43 @@
     </button>
   </div>
 
-  <!-- Bulk Action Modal (Πότισμα / Ράντισμα ανά κατηγορία) -->
+  <!-- Bulk Hub Modal (Πότισμα, Ράντισμα, Λίπανση & Ιστορικό) -->
+  <div id="bulk-hub-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#faf7f2] rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3 max-h-[84dvh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-stone-800 text-base">📦 Μαζικές εργασίες</h3>
+        <button id="btn-close-bulk-hub" type="button" class="w-8 h-8 rounded-full bg-stone-200 text-stone-700 font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button id="hub-water" type="button" class="py-3 px-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-900 text-xs font-bold flex flex-col items-center gap-1">
+          <span class="text-base">💧</span>
+          <span>Πότισμα</span>
+        </button>
+        <button id="hub-spray" type="button" class="py-3 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex flex-col items-center gap-1">
+          <span class="text-base">🚿</span>
+          <span>Ράντισμα</span>
+        </button>
+        <button id="hub-fert" type="button" class="py-3 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 text-xs font-bold flex flex-col items-center gap-1">
+          <span class="text-base">🌱</span>
+          <span>Λίπανση</span>
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-stone-200 flex-1 flex flex-col min-h-0">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">📜 Ιστορικό μαζικών</h4>
+          <span id="hub-history-count" class="text-[11px] text-stone-500">0 εγγραφές</span>
+        </div>
+        <p class="text-[11px] text-stone-500 mb-2">
+          Η διαγραφή αφαιρεί την καταχώρηση από όλα τα δέντρα της παρτίδας, χωρίς να επηρεάζει τις σημειώσεις τους.
+        </p>
+        <ul id="bulk-history-list" class="space-y-2 overflow-y-auto text-xs flex-1"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Action Modal (Φόρμα καταχώρησης ανά κατηγορία) -->
   <div id="bulk-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-[#faf7f2] rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between">
@@ -161,26 +188,12 @@
 
       <div>
         <label class="block text-[11px] font-semibold text-stone-500 mb-1">Σημείωση (προαιρετικό)</label>
-        <input id="bulk-note" type="text" placeholder="π.χ. χαλκός, σταγονίδιο 2 ώρες..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm" />
+        <input id="bulk-note" type="text" placeholder="π.χ. χαλκός, NPK, σταγονίδιο..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm" />
       </div>
 
       <button id="btn-apply-bulk" type="button" class="w-full py-2.5 rounded-xl bg-[#263829] text-white text-sm font-semibold">
         Καταχώρηση σε όλα τα δέντρα
       </button>
-    </div>
-  </div>
-
-  <!-- Bulk History Modal (Ιστορικό & Μαζική Διαγραφή) -->
-  <div id="bulk-history-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-[#faf7f2] rounded-2xl w-full max-w-md p-5 shadow-2xl space-y-3 max-h-[82dvh] flex flex-col">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-stone-800 text-base">📜 Ιστορικό μαζικών εργασιών</h3>
-        <button id="btn-close-bulk-history" type="button" class="w-8 h-8 rounded-full bg-stone-200 text-stone-700 font-bold">✕</button>
-      </div>
-      <p class="text-[11px] text-stone-500">
-        Η διαγραφή αφαιρεί την καταχώρηση από όλα τα δέντρα της παρτίδας, χωρίς να επηρεάζει τις σημειώσεις τους.
-      </p>
-      <ul id="bulk-history-list" class="space-y-2 overflow-y-auto text-xs flex-1"></ul>
     </div>
   </div>
 
@@ -288,8 +301,8 @@
           <select id="log-cat" class="rounded-lg border border-stone-300 bg-white px-2 py-2 text-xs">
             <option>Πότισμα</option>
             <option>Ράντισμα</option>
-            <option>Κλάδεμα</option>
             <option>Λίπανση</option>
+            <option>Κλάδεμα</option>
             <option>Ασθένεια</option>
             <option>Παραγωγή</option>
           </select>
@@ -338,6 +351,12 @@
       fruit:  { label: 'Οπωροφόρα',          icon: '🔵', swatch: '#3b82f6' },
       vine:   { label: 'Κλήματα / Αμπέλια',  icon: '🔴', swatch: '#ef4444' },
       empty:  { label: 'Κενή θέση',          icon: '⚪', swatch: '#ffffff' }
+    };
+
+    const BULK_META = {
+      'Πότισμα': { icon: '💧', title: 'Μαζικό Πότισμα ανά κατηγορία' },
+      'Ράντισμα': { icon: '🚿', title: 'Μαζικό Ράντισμα ανά κατηγορία' },
+      'Λίπανση':  { icon: '🌱', title: 'Μαζική Λίπανση ανά κατηγορία' }
     };
 
     function normalizeType(type) {
@@ -390,8 +409,8 @@
     const imgStatusMsg = document.getElementById('img-status-msg');
     const filterPopover = document.getElementById('filter-popover');
     const menuPopover = document.getElementById('menu-popover');
+    const bulkHubModal = document.getElementById('bulk-hub-modal');
     const bulkModal = document.getElementById('bulk-modal');
-    const bulkHistoryModal = document.getElementById('bulk-history-modal');
     const modal = document.getElementById('settings-modal');
 
     let imgW = 1080;
@@ -483,7 +502,7 @@
         e.target.closest('#tree-sheet') ||
         e.target.closest('#settings-modal') ||
         e.target.closest('#bulk-modal') ||
-        e.target.closest('#bulk-history-modal') ||
+        e.target.closest('#bulk-hub-modal') ||
         e.target.closest('#filter-popover') ||
         e.target.closest('#menu-popover')
       ) return;
@@ -582,6 +601,8 @@
     function updateBulkBadge() {
       const badge = document.getElementById('bulk-history-badge');
       if (badge) badge.textContent = String(bulkLogs.length);
+      const countEl = document.getElementById('hub-history-count');
+      if (countEl) countEl.textContent = `${bulkLogs.length} ${bulkLogs.length === 1 ? 'εγγραφή' : 'εγγραφές'}`;
     }
 
     // Menu popover actions
@@ -592,18 +613,25 @@
       menuPopover.classList.toggle('hidden');
     };
 
+    document.getElementById('menu-bulk-hub').onclick = () => {
+      menuPopover.classList.add('hidden');
+      renderBulkHistory();
+      bulkHubModal.classList.remove('hidden');
+    };
+    document.getElementById('btn-close-bulk-hub').onclick = () => bulkHubModal.classList.add('hidden');
+
     function openBulkModal(actionType) {
       bulkActionType = actionType;
-      menuPopover.classList.add('hidden');
-      document.getElementById('bulk-title').textContent =
-        actionType === 'Πότισμα' ? '💧 Μαζικό Πότισμα ανά κατηγορία' : '🚿 Μαζικό Ράντισμα ανά κατηγορία';
+      const meta = BULK_META[actionType] || { icon: '📦', title: actionType };
+      document.getElementById('bulk-title').textContent = `${meta.icon} ${meta.title}`;
       document.getElementById('bulk-date').value = new Date().toISOString().split('T')[0];
       document.getElementById('bulk-note').value = '';
       bulkModal.classList.remove('hidden');
     }
 
-    document.getElementById('menu-bulk-water').onclick = () => openBulkModal('Πότισμα');
-    document.getElementById('menu-bulk-spray').onclick = () => openBulkModal('Ράντισμα');
+    document.getElementById('hub-water').onclick = () => openBulkModal('Πότισμα');
+    document.getElementById('hub-spray').onclick = () => openBulkModal('Ράντισμα');
+    document.getElementById('hub-fert').onclick = () => openBulkModal('Λίπανση');
     document.getElementById('btn-close-bulk').onclick = () => bulkModal.classList.add('hidden');
 
     document.getElementById('btn-apply-bulk').onclick = () => {
@@ -638,10 +666,12 @@
       saveTrees();
       saveBulkLogs();
       bulkModal.classList.add('hidden');
+      renderBulkHistory();
       alert(`Καταχωρήθηκε "${bulkActionType}" σε ${updated} σημεία (${date}).`);
     };
 
     function renderBulkHistory() {
+      updateBulkBadge();
       const list = document.getElementById('bulk-history-list');
       list.innerHTML = '';
       if (!bulkLogs.length) {
@@ -650,11 +680,12 @@
       }
 
       bulkLogs.slice().reverse().forEach(entry => {
+        const icon = (BULK_META[entry.action]?.icon) || '📦';
         const li = document.createElement('li');
         li.className = 'p-3 rounded-xl bg-white border border-stone-200 flex items-start justify-between gap-2';
         li.innerHTML = `
           <div>
-            <div class="font-bold text-stone-800">${entry.action === 'Πότισμα' ? '💧' : '🚿'} ${entry.action} • ${entry.catLabel}</div>
+            <div class="font-bold text-stone-800">${icon} ${entry.action} • ${entry.catLabel}</div>
             <div class="text-stone-500 mt-0.5">${entry.date} • ${entry.count} σημεία</div>
             ${entry.note ? `<div class="text-stone-600 mt-0.5">${entry.note}</div>` : ''}
           </div>
@@ -692,17 +723,6 @@
       });
     }
 
-    document.getElementById('menu-bulk-history').onclick = () => {
-      menuPopover.classList.add('hidden');
-      renderBulkHistory();
-      bulkHistoryModal.classList.remove('hidden');
-    };
-    document.getElementById('btn-close-bulk-history').onclick = () => bulkHistoryModal.classList.add('hidden');
-
-    document.getElementById('menu-reset-view').onclick = () => {
-      menuPopover.classList.add('hidden');
-      resetView();
-    };
     document.getElementById('menu-open-filters').onclick = () => {
       menuPopover.classList.add('hidden');
       filterPopover.classList.remove('hidden');
