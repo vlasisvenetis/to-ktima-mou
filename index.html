@@ -108,8 +108,18 @@
     <input id="file-input" type="file" accept="image/*" class="hidden" />
   </header>
 
-  <div id="menu-popover" class="hidden fixed top-16 right-3 bg-[#faf7f2] text-stone-800 rounded-2xl p-2.5 shadow-2xl border border-stone-200 z-40 w-56 space-y-1">
-    <div class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-400">Μενού εντολών</div>
+  <!-- Menu Popover -->
+  <div id="menu-popover" class="hidden fixed top-16 right-3 bg-[#faf7f2] text-stone-800 rounded-2xl p-2.5 shadow-2xl border border-stone-200 z-40 w-64 space-y-1">
+    <div class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-stone-400">Μαζικές ενέργειες</div>
+    <button id="menu-bulk-water" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-50 text-xs font-semibold flex items-center justify-between">
+      <span>💧 Πότισμα</span>
+      <span class="text-stone-400">›</span>
+    </button>
+    <button id="menu-bulk-spray" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-50 text-xs font-semibold flex items-center justify-between">
+      <span>🚿 Ράντισμα</span>
+      <span class="text-stone-400">›</span>
+    </button>
+    <div class="border-t border-stone-200 my-1"></div>
     <button id="menu-reset-view" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-stone-200/70 text-xs font-semibold flex items-center gap-2">
       ⟲ Επαναφορά κάτοψης
     </button>
@@ -119,8 +129,41 @@
     <button id="menu-open-settings" type="button" class="w-full text-left px-3 py-2 rounded-xl hover:bg-stone-200/70 text-xs font-semibold flex items-center gap-2">
       💾 Backup / Καιρός
     </button>
-    <div class="border-t border-stone-200 my-1"></div>
-    <div class="px-3 py-1.5 text-[11px] text-stone-400 italic">Χώρος για μελλοντικές εντολές</div>
+  </div>
+
+  <!-- Bulk Action Modal (Πότισμα / Ράντισμα ανά κατηγορία) -->
+  <div id="bulk-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-[#faf7f2] rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="bulk-title" class="font-bold text-stone-800 text-base">💧 Μαζικό Πότισμα</h3>
+        <button id="btn-close-bulk" type="button" class="w-8 h-8 rounded-full bg-stone-200 text-stone-700 font-bold">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-stone-500 mb-1">Κατηγορία δέντρων</label>
+        <select id="bulk-cat" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+          <option value="olive">🟢 Ελιές</option>
+          <option value="citrus">🟠 Εσπεριδοειδή</option>
+          <option value="fruit">🔵 Οπωροφόρα</option>
+          <option value="vine">🔴 Κλήματα / Αμπέλια</option>
+          <option value="all">🌿 Όλες οι κατηγορίες</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-stone-500 mb-1">Ημερομηνία</label>
+        <input id="bulk-date" type="date" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold text-stone-500 mb-1">Σημείωση (προαιρετικό)</label>
+        <input id="bulk-note" type="text" placeholder="π.χ. χαλκός, σταγονίδιο 2 ώρες..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm" />
+      </div>
+
+      <button id="btn-apply-bulk" type="button" class="w-full py-2.5 rounded-xl bg-[#263829] text-white text-sm font-semibold">
+        Καταχώρηση σε όλα τα δέντρα
+      </button>
+    </div>
   </div>
 
   <main id="viewport">
@@ -156,15 +199,9 @@
     </div>
 
     <div class="fixed bottom-4 left-3 right-3 flex items-center justify-between gap-2 z-20 pointer-events-none">
-      <div class="flex items-center gap-1.5 pointer-events-auto bg-white/95 backdrop-blur rounded-full px-2 py-1.5 shadow-lg border border-stone-200">
-        <button id="btn-toggle-filter" type="button" class="px-2.5 py-1 rounded-full text-xs font-semibold text-stone-700 hover:bg-stone-100 whitespace-nowrap">
-          👁️ Κατηγορίες
-        </button>
-        <div class="w-px h-4 bg-stone-300"></div>
-        <button id="btn-zoom-out" type="button" class="w-7 h-7 rounded-full text-stone-700 font-bold hover:bg-stone-100 flex items-center justify-center">−</button>
-        <button id="btn-reset-zoom" type="button" class="px-1.5 h-7 rounded-full text-[11px] font-semibold text-stone-600 hover:bg-stone-100">⟲</button>
-        <button id="btn-zoom-in" type="button" class="w-7 h-7 rounded-full text-stone-700 font-bold hover:bg-stone-100 flex items-center justify-center">+</button>
-      </div>
+      <button id="btn-toggle-filter" type="button" class="pointer-events-auto bg-white/95 backdrop-blur rounded-full px-3.5 py-2.5 shadow-lg border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-100 whitespace-nowrap">
+        👁️ Κατηγορίες
+      </button>
 
       <button id="btn-add-mode" type="button" class="pointer-events-auto px-4 py-2.5 rounded-full bg-[#263829] text-white text-xs font-bold shadow-lg border border-emerald-700/50 flex items-center gap-1.5 whitespace-nowrap">
         ＋ Νέο σημείο
@@ -211,8 +248,14 @@
       </div>
 
       <div>
-        <label class="block text-[11px] font-semibold text-stone-500 mb-1">Ποικιλία / Σημειώσεις θέσης</label>
-        <input id="sheet-notes" type="text" placeholder="π.χ. Κορωνέικη, φύτευση 2018..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm" />
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-[11px] font-semibold text-stone-500">Σημειώσεις</label>
+          <button id="btn-toggle-history" type="button" class="text-[11px] font-bold text-amber-700 hover:underline">
+            📜 Ιστορικό (<span id="history-count">0</span>)
+          </button>
+        </div>
+        <input id="sheet-notes" type="text" placeholder="Τελευταία σημείωση..." class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm" />
+        <div id="latest-log-preview" class="mt-1.5 text-[11px] text-stone-600 bg-stone-100 rounded-lg px-2.5 py-1.5 hidden"></div>
       </div>
 
       <div class="flex items-center gap-2">
@@ -221,14 +264,14 @@
         <button id="btn-delete-tree" type="button" class="px-3 py-2.5 rounded-xl bg-red-100 text-red-700 font-semibold text-xs">🗑️</button>
       </div>
 
-      <div class="pt-2 border-t border-stone-200">
+      <div id="history-panel" class="hidden pt-2 border-t border-stone-200">
         <h3 class="text-sm font-bold text-stone-800 mb-2">Ιστορικό εργασιών</h3>
         <div class="grid grid-cols-3 gap-1.5 mb-2">
           <select id="log-cat" class="rounded-lg border border-stone-300 bg-white px-2 py-2 text-xs">
+            <option>Πότισμα</option>
             <option>Ράντισμα</option>
             <option>Κλάδεμα</option>
             <option>Λίπανση</option>
-            <option>Πότισμα</option>
             <option>Ασθένεια</option>
             <option>Παραγωγή</option>
           </select>
@@ -296,7 +339,7 @@
         { id: 't2', name: 'Ελιά #1', type: 'olive', status: 'Υγιές', notes: '', x: 43, y: 69, logs: [] }
       ];
     } else {
-      trees = trees.map(t => ({ ...t, type: normalizeType(t.type) }));
+      trees = trees.map(t => ({ ...t, type: normalizeType(t.type), logs: Array.isArray(t.logs) ? t.logs : [] }));
     }
 
     let visibleCats = { olive: true, citrus: true, fruit: true, vine: true, empty: true };
@@ -310,6 +353,7 @@
     let selectedId = null;
     let addMode = false;
     let moveMode = false;
+    let bulkActionType = 'Πότισμα';
 
     const viewport = document.getElementById('viewport');
     const stage = document.getElementById('map-stage');
@@ -319,6 +363,8 @@
     const imgStatusMsg = document.getElementById('img-status-msg');
     const filterPopover = document.getElementById('filter-popover');
     const menuPopover = document.getElementById('menu-popover');
+    const bulkModal = document.getElementById('bulk-modal');
+    const modal = document.getElementById('settings-modal');
 
     let imgW = 1080;
     let imgH = 1920;
@@ -408,6 +454,7 @@
         e.target.closest('button') ||
         e.target.closest('#tree-sheet') ||
         e.target.closest('#settings-modal') ||
+        e.target.closest('#bulk-modal') ||
         e.target.closest('#filter-popover') ||
         e.target.closest('#menu-popover')
       ) return;
@@ -497,15 +544,49 @@
       zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX - rect.left, e.clientY - rect.top);
     }, { passive: false });
 
-    document.getElementById('btn-zoom-in').onclick = () => zoomAt(1.25, viewport.clientWidth / 2, viewport.clientHeight / 2);
-    document.getElementById('btn-zoom-out').onclick = () => zoomAt(0.8, viewport.clientWidth / 2, viewport.clientHeight / 2);
-    document.getElementById('btn-reset-zoom').onclick = resetView;
-
+    // Menu popover actions
     document.getElementById('btn-menu').onclick = (e) => {
       e.stopPropagation();
       filterPopover.classList.add('hidden');
       menuPopover.classList.toggle('hidden');
     };
+
+    function openBulkModal(actionType) {
+      bulkActionType = actionType;
+      menuPopover.classList.add('hidden');
+      document.getElementById('bulk-title').textContent =
+        actionType === 'Πότισμα' ? '💧 Μαζικό Πότισμα ανά κατηγορία' : '🚿 Μαζικό Ράντισμα ανά κατηγορία';
+      document.getElementById('bulk-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('bulk-note').value = '';
+      bulkModal.classList.remove('hidden');
+    }
+
+    document.getElementById('menu-bulk-water').onclick = () => openBulkModal('Πότισμα');
+    document.getElementById('menu-bulk-spray').onclick = () => openBulkModal('Ράντισμα');
+    document.getElementById('btn-close-bulk').onclick = () => bulkModal.classList.add('hidden');
+
+    document.getElementById('btn-apply-bulk').onclick = () => {
+      const cat = document.getElementById('bulk-cat').value;
+      const date = document.getElementById('bulk-date').value || new Date().toISOString().split('T')[0];
+      const note = document.getElementById('bulk-note').value.trim();
+
+      let updated = 0;
+      trees.forEach(t => {
+        const tCat = normalizeType(t.type);
+        if (tCat === 'empty') return;
+        if (cat === 'all' || tCat === cat) {
+          if (!Array.isArray(t.logs)) t.logs = [];
+          t.logs.push({ cat: bulkActionType, date, note });
+          if (note) t.notes = note;
+          updated++;
+        }
+      });
+
+      saveTrees();
+      bulkModal.classList.add('hidden');
+      alert(`Καταχωρήθηκε "${bulkActionType}" σε ${updated} σημεία (${date}).`);
+    };
+
     document.getElementById('menu-reset-view').onclick = () => {
       menuPopover.classList.add('hidden');
       resetView();
@@ -620,26 +701,59 @@
     document.getElementById('btn-cancel-add').onclick = () => { setAddMode(false); setMoveMode(false); };
 
     const sheet = document.getElementById('tree-sheet');
+    const historyPanel = document.getElementById('history-panel');
+
+    function getLatestNoteText(t) {
+      const logs = Array.isArray(t.logs) ? t.logs : [];
+      const lastLog = logs.length ? logs[logs.length - 1] : null;
+      if (t.notes && t.notes.trim()) return t.notes.trim();
+      if (lastLog) return `${lastLog.cat} (${lastLog.date})${lastLog.note ? ' — ' + lastLog.note : ''}`;
+      return '';
+    }
+
     function openSheet(id) {
       const t = trees.find(x => x.id === id);
       if (!t) return;
       selectedId = id;
       const cat = normalizeType(t.type);
+      const logs = Array.isArray(t.logs) ? t.logs : [];
+      const lastLog = logs.length ? logs[logs.length - 1] : null;
+
       document.getElementById('sheet-icon').textContent = typeIcon(cat);
       document.getElementById('sheet-title').value = t.name;
       document.getElementById('sheet-type').value = cat;
       document.getElementById('sheet-status').value = t.status;
-      document.getElementById('sheet-notes').value = t.notes || '';
+      document.getElementById('sheet-notes').value = getLatestNoteText(t);
+      document.getElementById('history-count').textContent = logs.length;
+
+      const preview = document.getElementById('latest-log-preview');
+      if (lastLog) {
+        preview.textContent = `Τελευταία εργασία: ${lastLog.cat} • ${lastLog.date}${lastLog.note ? ' • ' + lastLog.note : ''}`;
+        preview.classList.remove('hidden');
+      } else {
+        preview.classList.add('hidden');
+      }
+
+      historyPanel.classList.add('hidden');
       document.getElementById('log-date').value = new Date().toISOString().split('T')[0];
       renderLogs(t);
       sheet.classList.remove('closed');
       renderPins();
     }
+
     function closeSheet() { sheet.classList.add('closed'); selectedId = null; renderPins(); }
+
+    document.getElementById('btn-toggle-history').onclick = () => {
+      historyPanel.classList.toggle('hidden');
+    };
+
     function renderLogs(t) {
       const list = document.getElementById('log-list');
       list.innerHTML = '';
-      (t.logs || []).slice().reverse().forEach((log, idx) => {
+      const logs = Array.isArray(t.logs) ? t.logs : [];
+      document.getElementById('history-count').textContent = logs.length;
+
+      logs.slice().reverse().forEach((log, idx) => {
         const li = document.createElement('li');
         li.className = 'p-2.5 rounded-xl bg-white border border-stone-200 flex justify-between items-start gap-2';
         li.innerHTML = `
@@ -648,10 +762,10 @@
             <span class="text-stone-400 ml-1">${log.date}</span>
             <div class="text-stone-600 mt-0.5">${log.note || ''}</div>
           </div>
-          <button type="button" class="text-stone-400 hover:text-red-600 text-xs" data-del="${t.logs.length - 1 - idx}">✕</button>
+          <button type="button" class="text-stone-400 hover:text-red-600 text-xs" data-del="${logs.length - 1 - idx}">✕</button>
         `;
         li.querySelector('[data-del]').onclick = () => {
-          t.logs.splice(t.logs.length - 1 - idx, 1);
+          t.logs.splice(logs.length - 1 - idx, 1);
           saveTrees();
           renderLogs(t);
         };
@@ -684,14 +798,17 @@
       const cat = document.getElementById('log-cat').value;
       const date = document.getElementById('log-date').value;
       const note = document.getElementById('log-note').value.trim();
-      if (!t.logs) t.logs = [];
+      if (!Array.isArray(t.logs)) t.logs = [];
       t.logs.push({ cat, date, note });
+      if (note) t.notes = note;
+      document.getElementById('sheet-notes').value = getLatestNoteText(t);
       document.getElementById('log-note').value = '';
       saveTrees();
       renderLogs(t);
+      openSheet(t.id);
+      historyPanel.classList.remove('hidden');
     };
 
-    const modal = document.getElementById('settings-modal');
     document.getElementById('btn-settings').onclick = () => {
       filterPopover.classList.add('hidden');
       menuPopover.classList.add('hidden');
@@ -716,7 +833,7 @@
         try {
           const data = JSON.parse(reader.result);
           if (Array.isArray(data.trees)) {
-            trees = data.trees.map(t => ({ ...t, type: normalizeType(t.type) }));
+            trees = data.trees.map(t => ({ ...t, type: normalizeType(t.type), logs: Array.isArray(t.logs) ? t.logs : [] }));
             if (data.visibleCats && typeof data.visibleCats === 'object') {
               visibleCats = { ...visibleCats, ...data.visibleCats };
               saveFilters();
