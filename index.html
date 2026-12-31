@@ -349,15 +349,21 @@
               <input id="harvest-date" type="date" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Κιλά (kg)</label>
+              <label id="harvest-kg-label" class="block text-[11px] font-semibold text-stone-500 mb-1">Καρπός σε κιλά (kg)</label>
               <input id="harvest-kg" type="number" step="0.1" min="0" placeholder="π.χ. 320" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
             </div>
           </div>
 
-          <div id="olive-harvest-fields" class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-stone-500 mb-1">Απόδοση ελαιοπεριεκτικότητας (%)</label>
-              <input id="harvest-oil" type="number" step="0.1" min="0" max="100" placeholder="π.χ. 18.5" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+          <div id="olive-harvest-fields" class="space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-stone-500 mb-1">Λάδι σε κιλά (kg)</label>
+                <input id="harvest-oil-kg" type="number" step="0.1" min="0" placeholder="π.χ. 58.5" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-stone-500 mb-1">Ελαιοπεριεκτικότητα (%)</label>
+                <input id="harvest-oil" type="number" step="0.1" min="0" max="100" placeholder="π.χ. 18.5" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+              </div>
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-stone-500 mb-1">Οξύτητα (%)</label>
@@ -824,7 +830,7 @@
       });
     }
 
-    // Analyses (auto-loads selected record values in first screen)
+    // Analyses
     function getParamsForType(type) { return type === 'soil' ? SOIL_PARAMS : LEAF_PARAMS; }
 
     function renderAnalysisSelect() {
@@ -934,18 +940,14 @@
 
     document.getElementById('menu-analyses').onclick = () => {
       menuPopover.classList.add('hidden');
-      editingAnalysisId = null;
-      analysisSubView = 'form';
-      refreshAnalysesUI();
-      analysesModal.classList.remove('hidden');
+      editingAnalysisId = null; analysisSubView = 'form';
+      refreshAnalysesUI(); analysesModal.classList.remove('hidden');
     };
     document.getElementById('btn-close-analyses').onclick = () => analysesModal.classList.add('hidden');
     document.getElementById('tab-soil').onclick = () => { analysisType = 'soil'; selectedAnalysisId = null; editingAnalysisId = null; refreshAnalysesUI(); };
     document.getElementById('tab-leaf').onclick = () => { analysisType = 'leaf'; selectedAnalysisId = null; editingAnalysisId = null; refreshAnalysesUI(); };
     document.getElementById('sub-form').onclick = () => {
-      selectedAnalysisId = null;
-      editingAnalysisId = null;
-      analysisSubView = 'form';
+      selectedAnalysisId = null; editingAnalysisId = null; analysisSubView = 'form';
       document.getElementById('analysis-date').value = new Date().toISOString().split('T')[0];
       document.getElementById('analysis-cat').value = 'all';
       document.getElementById('analysis-lab').value = '';
@@ -957,18 +959,9 @@
       document.getElementById('sub-report').className = 'px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold';
     };
     document.getElementById('sub-report').onclick = () => { analysisSubView = 'report'; refreshAnalysesUI(); };
-    document.getElementById('btn-edit-analysis').onclick = () => {
-      if (!selectedAnalysisId) return;
-      editingAnalysisId = selectedAnalysisId;
-      analysisSubView = 'form';
-      refreshAnalysesUI();
-    };
+    document.getElementById('btn-edit-analysis').onclick = () => { if (!selectedAnalysisId) return; editingAnalysisId = selectedAnalysisId; analysisSubView = 'form'; refreshAnalysesUI(); };
     document.getElementById('btn-cancel-edit-analysis').onclick = () => { editingAnalysisId = null; refreshAnalysesUI(); };
-    document.getElementById('analysis-record-select').onchange = (e) => {
-      selectedAnalysisId = e.target.value;
-      if (editingAnalysisId) editingAnalysisId = selectedAnalysisId;
-      refreshAnalysesUI();
-    };
+    document.getElementById('analysis-record-select').onchange = (e) => { selectedAnalysisId = e.target.value; if (editingAnalysisId) editingAnalysisId = selectedAnalysisId; refreshAnalysesUI(); };
 
     document.getElementById('btn-save-analysis').onclick = () => {
       const date = document.getElementById('analysis-date').value || new Date().toISOString().split('T')[0];
@@ -991,8 +984,7 @@
     };
 
     document.getElementById('btn-delete-analysis').onclick = () => {
-      if (!selectedAnalysisId) return;
-      if (!confirm('Να διαγραφεί αυτή η ανάλυση;')) return;
+      if (!selectedAnalysisId || !confirm('Να διαγραφεί αυτή η ανάλυση;')) return;
       analyses[analysisType] = (analyses[analysisType] || []).filter(r => r.id !== selectedAnalysisId);
       if (editingAnalysisId === selectedAnalysisId) editingAnalysisId = null;
       selectedAnalysisId = null; saveAnalyses(); refreshAnalysesUI();
@@ -1013,14 +1005,31 @@
     };
     document.getElementById('btn-print-analysis').onclick = () => { renderAnalysisReport(); window.print(); };
 
-    // Harvest + dual-axis chart
+    // Harvest helpers (weighted ratio, not sum)
+    function computeOliveRatio(items) {
+      const totalFruit = items.reduce((s, x) => s + (parseFloat(x.kg) || 0), 0);
+      const oilKgItems = items.filter(x => x.oilKg !== '' && x.oilKg !== undefined && !Number.isNaN(parseFloat(x.oilKg)));
+      if (oilKgItems.length && totalFruit > 0) {
+        const totalOilKg = oilKgItems.reduce((s, x) => s + (parseFloat(x.oilKg) || 0), 0);
+        return (totalOilKg / totalFruit) * 100;
+      }
+      let weightedSum = 0, weightKg = 0;
+      items.forEach(x => {
+        const pct = parseFloat(x.oil);
+        const kg = parseFloat(x.kg) || 0;
+        if (!Number.isNaN(pct) && kg > 0) { weightedSum += pct * kg; weightKg += kg; }
+      });
+      if (weightKg > 0) return weightedSum / weightKg;
+      const pctVals = items.map(x => parseFloat(x.oil)).filter(n => !Number.isNaN(n));
+      return pctVals.length ? pctVals.reduce((a, b) => a + b, 0) / pctVals.length : null;
+    }
+
     function renderHarvestChart() {
       const canvas = document.getElementById('harvest-chart-canvas');
       const noteEl = document.getElementById('harvest-chart-note');
       if (!canvas || typeof Chart === 'undefined') return;
 
-      const now = new Date();
-      const currentYear = now.getFullYear();
+      const currentYear = new Date().getFullYear();
       const startYear = currentYear - harvestRangeYears + 1;
 
       const items = harvestLogs.filter(h => {
@@ -1029,25 +1038,36 @@
         return y >= startYear && y <= currentYear;
       });
 
-      let labels = [], kgData = [], oilData = [];
+      let labels = [], fruitData = [], oilKgData = [], oilPctData = [];
       if (harvestRangeYears === 1) {
-        // Group by date for 1-year view
         const sorted = items.slice().sort((a, b) => a.date.localeCompare(b.date));
         labels = sorted.map(x => x.date);
-        kgData = sorted.map(x => parseFloat(x.kg) || 0);
-        oilData = sorted.map(x => {
-          const v = parseFloat(x.oil);
-          return Number.isNaN(v) ? null : v;
+        fruitData = sorted.map(x => parseFloat(x.kg) || 0);
+        oilKgData = sorted.map(x => {
+          const ok = parseFloat(x.oilKg);
+          if (!Number.isNaN(ok)) return ok;
+          const pct = parseFloat(x.oil);
+          const kg = parseFloat(x.kg) || 0;
+          return (!Number.isNaN(pct) && kg > 0) ? Number(((pct / 100) * kg).toFixed(1)) : 0;
+        });
+        oilPctData = sorted.map(x => {
+          const ratio = computeOliveRatio([x]);
+          return ratio !== null ? Number(ratio.toFixed(2)) : null;
         });
       } else {
-        // Group by year for 5 or 10 years
         for (let y = startYear; y <= currentYear; y++) {
           labels.push(String(y));
           const yearItems = items.filter(x => parseInt(String(x.date).slice(0, 4), 10) === y);
-          const sumKg = yearItems.reduce((s, x) => s + (parseFloat(x.kg) || 0), 0);
-          kgData.push(sumKg);
-          const oilVals = yearItems.map(x => parseFloat(x.oil)).filter(n => !Number.isNaN(n));
-          oilData.push(oilVals.length ? Number((oilVals.reduce((a, b) => a + b, 0) / oilVals.length).toFixed(2)) : null);
+          fruitData.push(yearItems.reduce((s, x) => s + (parseFloat(x.kg) || 0), 0));
+          oilKgData.push(yearItems.reduce((s, x) => {
+            const ok = parseFloat(x.oilKg);
+            if (!Number.isNaN(ok)) return s + ok;
+            const pct = parseFloat(x.oil);
+            const kg = parseFloat(x.kg) || 0;
+            return s + ((!Number.isNaN(pct) && kg > 0) ? (pct / 100) * kg : 0);
+          }, 0));
+          const ratio = computeOliveRatio(yearItems);
+          oilPctData.push(ratio !== null ? Number(ratio.toFixed(2)) : null);
         }
       }
 
@@ -1056,21 +1076,22 @@
       const datasets = [
         {
           type: 'bar',
-          label: 'Κιλά (kg)',
-          data: kgData,
-          backgroundColor: 'rgba(38, 56, 41, 0.78)',
+          label: harvestCat === 'olive' ? 'Καρπός (kg)' : 'Κιλά (kg)',
+          data: fruitData,
+          backgroundColor: 'rgba(38, 56, 41, 0.80)',
           borderColor: '#263829',
           borderWidth: 1,
-          borderRadius: 6,
+          stack: 'kgStack',
           yAxisID: 'yKg'
         }
       ];
 
       const scales = {
-        x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+        x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 } } },
         yKg: {
           type: 'linear',
           position: 'left',
+          stacked: true,
           beginAtZero: true,
           title: { display: true, text: 'Κιλά (kg)', font: { size: 11, weight: 'bold' } },
           ticks: { font: { size: 10 } }
@@ -1079,9 +1100,19 @@
 
       if (harvestCat === 'olive') {
         datasets.push({
+          type: 'bar',
+          label: 'Λάδι (kg)',
+          data: oilKgData,
+          backgroundColor: 'rgba(22, 163, 74, 0.78)',
+          borderColor: '#15803d',
+          borderWidth: 1,
+          stack: 'kgStack',
+          yAxisID: 'yKg'
+        });
+        datasets.push({
           type: 'line',
-          label: 'Ελαιοπεριεκτικότητα (%)',
-          data: oilData,
+          label: 'Ελαιοπεριεκτικότητα (%) [αναλογία]',
+          data: oilPctData,
           borderColor: '#d97706',
           backgroundColor: '#d97706',
           borderWidth: 2.5,
@@ -1099,7 +1130,7 @@
           title: { display: true, text: 'Ελαιοπεριεκτικότητα (%)', color: '#b45309', font: { size: 11, weight: 'bold' } },
           ticks: { color: '#b45309', font: { size: 10 } }
         };
-        noteEl.textContent = `Αριστερά: Κιλά (kg) • Δεξιά: Ελαιοπεριεκτικότητα (%) • Εύρος: ${harvestRangeYears} ${harvestRangeYears === 1 ? 'έτος' : 'έτη'}`;
+        noteEl.textContent = `Στήλη Υ αριστερά: Καρπός & Λάδι (kg) • Δεξιά: Ελαιοπεριεκτικότητα (%) ως αναλογία • ${harvestRangeYears} ${harvestRangeYears === 1 ? 'έτος' : 'έτη'}`;
       } else {
         noteEl.textContent = `Άξονας Υ: Κιλά (kg) • Εύρος: ${harvestRangeYears} ${harvestRangeYears === 1 ? 'έτος' : 'έτη'}`;
       }
@@ -1110,7 +1141,7 @@
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+          plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } },
           scales
         }
       });
@@ -1120,6 +1151,7 @@
       document.querySelectorAll('.hcat-tab').forEach(btn => {
         btn.className = `hcat-tab py-2 px-2 rounded-xl text-xs font-bold ${btn.dataset.hcat === harvestCat ? 'bg-[#263829] text-white' : 'bg-stone-200 text-stone-700'}`;
       });
+      document.getElementById('harvest-kg-label').textContent = harvestCat === 'olive' ? 'Καρπός σε κιλά (kg)' : 'Κιλά (kg)';
       document.getElementById('hsub-list').className = harvestSubView === 'list' ? 'flex-1 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold' : 'flex-1 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold';
       document.getElementById('hsub-chart').className = harvestSubView === 'chart' ? 'flex-1 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold' : 'flex-1 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold';
       document.getElementById('harvest-list-view').classList.toggle('hidden', harvestSubView !== 'list');
@@ -1133,16 +1165,22 @@
       });
 
       const items = harvestLogs.filter(h => h.cat === harvestCat);
-      const totalKg = items.reduce((s, x) => s + (parseFloat(x.kg) || 0), 0);
+      const totalFruit = items.reduce((s, x) => s + (parseFloat(x.kg) || 0), 0);
       const summaryEl = document.getElementById('harvest-summary');
       if (harvestCat === 'olive') {
-        const oilVals = items.map(x => parseFloat(x.oil)).filter(n => !Number.isNaN(n));
+        const totalOilKg = items.reduce((s, x) => {
+          const ok = parseFloat(x.oilKg);
+          if (!Number.isNaN(ok)) return s + ok;
+          const pct = parseFloat(x.oil);
+          const kg = parseFloat(x.kg) || 0;
+          return s + ((!Number.isNaN(pct) && kg > 0) ? (pct / 100) * kg : 0);
+        }, 0);
+        const ratio = computeOliveRatio(items);
         const acidVals = items.map(x => parseFloat(x.acidity)).filter(n => !Number.isNaN(n));
-        const avgOil = oilVals.length ? (oilVals.reduce((a, b) => a + b, 0) / oilVals.length).toFixed(1) : '—';
         const avgAcid = acidVals.length ? (acidVals.reduce((a, b) => a + b, 0) / acidVals.length).toFixed(2) : '—';
-        summaryEl.innerHTML = `Σύνολο: <b>${totalKg.toFixed(1)} kg</b> • Μ.Ο. ελαιοπεριεκτικότητας: <b>${avgOil}%</b> • Μ.Ο. οξύτητας: <b>${avgAcid}%</b>`;
+        summaryEl.innerHTML = `Καρπός: <b>${totalFruit.toFixed(1)} kg</b> • Λάδι: <b>${totalOilKg.toFixed(1)} kg</b> • Ελαιοπεριεκτικότητα: <b>${ratio !== null ? ratio.toFixed(2) + '%' : '—'}</b> • Μ.Ο. οξύτητας: <b>${avgAcid}%</b>`;
       } else {
-        summaryEl.innerHTML = `Σύνολο συγκομιδής (${CATEGORIES[harvestCat]?.label}): <b>${totalKg.toFixed(1)} kg</b> (${items.length} καταχωρήσεις)`;
+        summaryEl.innerHTML = `Σύνολο συγκομιδής (${CATEGORIES[harvestCat]?.label}): <b>${totalFruit.toFixed(1)} kg</b> (${items.length} καταχωρήσεις)`;
       }
 
       const list = document.getElementById('harvest-list'); list.innerHTML = '';
@@ -1152,8 +1190,12 @@
         items.slice().reverse().forEach(h => {
           const li = document.createElement('li');
           li.className = 'p-3 rounded-xl bg-white border border-stone-200 flex items-start justify-between gap-2';
-          const oliveMeta = h.cat === 'olive' ? `<div class="text-emerald-800 mt-0.5">Ελαιοπεριεκτικότητα: <b>${h.oil !== '' ? h.oil + '%' : '—'}</b> • Οξύτητα: <b>${h.acidity !== '' ? h.acidity + '%' : '—'}</b></div>` : '';
-          li.innerHTML = `<div><div class="font-bold text-stone-800">${h.kg} kg <span class="text-stone-400 font-normal ml-1">${h.date}</span></div>${oliveMeta}${h.notes ? `<div class="text-stone-600 mt-0.5">${h.notes}</div>` : ''}</div><button type="button" class="text-stone-400 hover:text-red-600 text-xs px-2 py-1" data-hdel="${h.id}">✕</button>`;
+          const ratio = computeOliveRatio([h]);
+          const oliveMeta = h.cat === 'olive'
+            ? `<div class="text-emerald-800 mt-0.5">Λάδι: <b>${h.oilKg !== '' && h.oilKg !== undefined ? h.oilKg + ' kg' : '—'}</b> • Ελαιοπεριεκτικότητα: <b>${ratio !== null ? ratio.toFixed(2) + '%' : '—'}</b> • Οξύτητα: <b>${h.acidity !== '' ? h.acidity + '%' : '—'}</b></div>`
+            : '';
+          const kgLabel = h.cat === 'olive' ? `Καρπός: ${h.kg} kg` : `${h.kg} kg`;
+          li.innerHTML = `<div><div class="font-bold text-stone-800">${kgLabel} <span class="text-stone-400 font-normal ml-1">${h.date}</span></div>${oliveMeta}${h.notes ? `<div class="text-stone-600 mt-0.5">${h.notes}</div>` : ''}</div><button type="button" class="text-stone-400 hover:text-red-600 text-xs px-2 py-1" data-hdel="${h.id}">✕</button>`;
           li.querySelector('[data-hdel]').onclick = () => { harvestLogs = harvestLogs.filter(x => x.id !== h.id); saveHarvest(); refreshHarvestUI(); };
           list.appendChild(li);
         });
@@ -1171,13 +1213,28 @@
     document.getElementById('btn-add-harvest').onclick = () => {
       const date = document.getElementById('harvest-date').value || new Date().toISOString().split('T')[0];
       const kg = parseFloat(document.getElementById('harvest-kg').value);
-      if (Number.isNaN(kg) || kg <= 0) return alert('Συμπλήρωσε έγκυρα κιλά.');
-      const oil = harvestCat === 'olive' ? document.getElementById('harvest-oil').value.trim() : '';
+      if (Number.isNaN(kg) || kg <= 0) return alert('Συμπλήρωσε έγκυρα κιλά καρπού.');
+      let oilKg = '';
+      let oil = harvestCat === 'olive' ? document.getElementById('harvest-oil').value.trim() : '';
+      const rawOilKg = harvestCat === 'olive' ? document.getElementById('harvest-oil-kg').value.trim() : '';
       const acidity = harvestCat === 'olive' ? document.getElementById('harvest-acidity').value.trim() : '';
       const notes = document.getElementById('harvest-notes').value.trim();
-      harvestLogs.push({ id: 'h_' + Date.now(), cat: harvestCat, date, kg, oil, acidity, notes });
+
+      if (harvestCat === 'olive') {
+        const parsedOilKg = parseFloat(rawOilKg);
+        const parsedPct = parseFloat(oil);
+        if (!Number.isNaN(parsedOilKg)) {
+          oilKg = String(parsedOilKg);
+          if (oil === '' && kg > 0) oil = ((parsedOilKg / kg) * 100).toFixed(2);
+        } else if (!Number.isNaN(parsedPct) && kg > 0) {
+          oilKg = ((parsedPct / 100) * kg).toFixed(1);
+        }
+      }
+
+      harvestLogs.push({ id: 'h_' + Date.now(), cat: harvestCat, date, kg, oilKg, oil, acidity, notes });
       saveHarvest();
       document.getElementById('harvest-kg').value = '';
+      document.getElementById('harvest-oil-kg').value = '';
       document.getElementById('harvest-oil').value = '';
       document.getElementById('harvest-acidity').value = '';
       document.getElementById('harvest-notes').value = '';
