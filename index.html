@@ -207,11 +207,31 @@
         <button id="btn-move-tree" type="button" class="px-3 py-2.5 rounded-xl bg-amber-100 text-amber-800 font-semibold text-xs">📍 Μετακίνηση</button>
         <button id="btn-delete-tree" type="button" class="px-3 py-2.5 rounded-xl bg-red-100 text-red-700 font-semibold text-xs">🗑️</button>
       </div>
-      <div id="history-panel" class="hidden pt-2 border-t border-stone-200">
-        <h3 class="text-sm font-bold text-stone-800 mb-2">Ιστορικό εργασιών</h3>
-        <div class="grid grid-cols-3 gap-1.5 mb-2"><select id="log-cat" class="rounded-lg border border-stone-300 bg-white px-2 py-2 text-xs"><option>Πότισμα</option><option>Ράντισμα</option><option>Λίπανση</option><option>Κλάδεμα</option><option>Ασθένεια</option><option>Παραγωγή</option></select><input id="log-date" type="date" class="rounded-lg border border-stone-300 bg-white px-2 py-2 text-xs col-span-2" /></div>
-        <div class="flex gap-1.5 mb-3"><input id="log-note" type="text" placeholder="Λεπτομέρειες (π.χ. χαλκός, κιλά)..." class="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs" /><button id="btn-add-log" type="button" class="px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold">Προσθήκη</button></div>
-        <ul id="log-list" class="space-y-1.5 text-xs"></ul>
+      <div id="history-panel" class="hidden pt-2 border-t border-stone-200 space-y-2.5">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="htab-work" type="button" class="py-1.5 rounded-lg bg-[#263829] text-white text-xs font-bold">🛠️ Εργασίες</button>
+          <button id="htab-yield" type="button" class="py-1.5 rounded-lg bg-stone-200 text-stone-700 text-xs font-bold">🧺 Παραγωγή</button>
+        </div>
+        <div id="history-work-view">
+          <div class="grid grid-cols-3 gap-1.5 mb-2"><select id="log-cat" class="rounded-lg border border-stone-300 bg-white px-2 py-2 text-xs"><option>Πότισμα</option><option>Ράντισμα</option><option>Λίπανση</option><option>Κλάδεμα</option><option>Ασθένεια</option><option>Παραγωγή</option></select><input id="log-date" type="date" class="rounded-lg border border-stone-300 bg-white px-2 py-2 text-xs col-span-2" /></div>
+          <div class="flex gap-1.5 mb-3"><input id="log-note" type="text" placeholder="Λεπτομέρειες (π.χ. χαλκός, κιλά)..." class="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs" /><button id="btn-add-log" type="button" class="px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold">Προσθήκη</button></div>
+          <ul id="log-list" class="space-y-1.5 text-xs"></ul>
+        </div>
+        <div id="history-yield-view" class="hidden space-y-2.5">
+          <div class="p-2.5 rounded-xl bg-white border border-stone-200 space-y-2">
+            <div class="flex items-center gap-2">
+              <label class="text-[11px] font-semibold text-stone-500">Έτος</label>
+              <input id="yield-year" type="number" min="2000" max="2100" class="w-24 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-bold" />
+              <span id="yield-selected-label" class="ml-auto text-xs font-bold text-emerald-800"></span>
+            </div>
+            <div id="yield-picker" class="grid grid-cols-5 gap-1"></div>
+            <div class="flex gap-1.5">
+              <input id="yield-note" type="text" placeholder="Σημείωση χρονιάς (προαιρετικό)..." class="flex-1 rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs" />
+              <button id="btn-save-yield" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">Αποθήκευση</button>
+            </div>
+          </div>
+          <ul id="yield-list" class="space-y-1.5 text-xs"></ul>
+        </div>
       </div>
     </div>
   </section>
@@ -230,7 +250,8 @@
 
   <script>
     const K={t:'ktima_trees_v2',f:'ktima_cat_filters_v1',b:'ktima_bulk_logs_v1',a:'ktima_analyses_v1',h:'ktima_harvest_v1'};
-    const CATEGORIES={olive:{label:'Ελιές',icon:'🟢',swatch:'#22c55e'},citrus:{label:'Εσπεριδοειδή',icon:'🟠',swatch:'#f97316'},fruit:{label:'Οπωροφόρα',icon:'🔵',swatch:'#3b82f6'},vine:{label:'Κλήματα / Αμπέλια',icon:'🔴',swatch:'#ef4444'},empty:{label:'Κενή θέση',icon:'⚪',swatch:'#ffffff'}};
+    const CATEGORIES={olive:{label:'Ελιές',icon:'🟢',swatch:'#22c55e',fruit:'🫒'},citrus:{label:'Εσπεριδοειδή',icon:'🟠',swatch:'#f97316',fruit:'🍊'},fruit:{label:'Οπωροφόρα',icon:'🔵',swatch:'#3b82f6',fruit:'🍎'},vine:{label:'Κλήματα / Αμπέλια',icon:'🔴',swatch:'#ef4444',fruit:'🍇'},empty:{label:'Κενή θέση',icon:'⚪',swatch:'#ffffff',fruit:'🌿'}};
+    const YIELD_LEVELS=[{v:0,label:'Καθόλου',cls:'bg-stone-100 text-stone-500 border-stone-200'},{v:1,label:'Λίγο',cls:'bg-amber-50 text-amber-800 border-amber-200'},{v:2,label:'Μέτρια',cls:'bg-lime-50 text-lime-800 border-lime-300'},{v:3,label:'Πολύ',cls:'bg-emerald-100 text-emerald-900 border-emerald-400'},{v:4,label:'Πάρα πολύ',cls:'bg-[#263829] text-white border-[#263829]'}];
     const BULK_META={'Πότισμα':{icon:'💧',title:'Μαζικό Πότισμα ανά κατηγορία'},'Ράντισμα':{icon:'🚿',title:'Μαζικό Ράντισμα ανά κατηγορία'},'Λίπανση':{icon:'🌱',title:'Μαζική Λίπανση ανά κατηγορία'},'Κλάδεμα':{icon:'✂️',title:'Μαζικό Κλάδεμα ανά κατηγορία'}};
     const P=(key,label,unit,target,min,max)=>({key,label,unit,target,min,max});
     const SOIL_PARAMS=[P('texture','Μηχανική σύσταση','','Αργιλοπηλώδες',null,null),P('ph','pH','','6.5 - 7.8',6.5,7.8),P('ec','Αγωγιμότητα','mS/cm','< 1.5',null,1.5),P('cl','Χλωριούχα (Cl-)','meq/L','< 4.0',null,4),P('n_total','Ολικό άζωτο (N)','%','0.12 - 0.20',.12,.2),P('p','Φώσφορος (P)','ppm','15 - 40',15,40),P('k','Κάλιο (K)','ppm','180 - 300',180,300),P('b','Βόριο (B)','ppm','0.5 - 2.0',.5,2),P('caco3_total','Ολικό ανθρακικό ασβέστιο','%','< 15',null,15),P('caco3_active','Ενεργό ανθρακικό ασβέστιο','%','< 6',null,6),P('ca','Ασβέστιο (Ca)','ppm','1500 - 3500',1500,3500),P('mn','Μαγγάνιο (Mn)','ppm','5 - 25',5,25),P('mg','Μαγνήσιο (Mg)','ppm','120 - 300',120,300),P('fe','Σίδηρος (Fe)','ppm','4.5 - 20',4.5,20),P('cu','Χαλκός (Cu)','ppm','1.0 - 10',1,10),P('zn','Ψευδάργυρος (Zn)','ppm','1.0 - 5.0',1,5),P('na','Νάτριο (Na)','meq/L','< 3.0',null,3),P('om','Οργανική ουσία','%','2.0 - 4.0',2,4)];
@@ -244,14 +265,14 @@
     const setTabCls=(el,active,on='bg-[#263829] text-white',off='bg-stone-200 text-stone-700')=>{el.className=el.className.replace(/\bbg-\S+\s+text-\S+/g,'').trim()+' '+(active?on:off)};
 
     let trees=readLS(K.t,[]);
-    if(!Array.isArray(trees)||!trees.length)trees=[{id:'t1',name:'Πορτοκαλιά #1',type:'citrus',status:'Υγιές',notes:'',x:46,y:31,logs:[]},{id:'t2',name:'Ελιά #1',type:'olive',status:'Υγιές',notes:'',x:43,y:69,logs:[]}];
-    else trees=trees.map(t=>({...t,type:normalizeType(t.type),logs:Array.isArray(t.logs)?t.logs:[]}));
+    if(!Array.isArray(trees)||!trees.length)trees=[{id:'t1',name:'Πορτοκαλιά #1',type:'citrus',status:'Υγιές',notes:'',x:46,y:31,logs:[],yields:[]},{id:'t2',name:'Ελιά #1',type:'olive',status:'Υγιές',notes:'',x:43,y:69,logs:[],yields:[]}];
+    else trees=trees.map(t=>({...t,type:normalizeType(t.type),logs:Array.isArray(t.logs)?t.logs:[],yields:Array.isArray(t.yields)?t.yields:[]}));
     let bulkLogs=readLS(K.b,[]);if(!Array.isArray(bulkLogs))bulkLogs=[];
     let analyses=readLS(K.a,{soil:[],leaf:[]});analyses={soil:Array.isArray(analyses?.soil)?analyses.soil:[],leaf:Array.isArray(analyses?.leaf)?analyses.leaf:[]};
     let harvestLogs=readLS(K.h,[]);if(!Array.isArray(harvestLogs))harvestLogs=[];
     let visibleCats={olive:true,citrus:true,fruit:true,vine:true,empty:true,...readLS(K.f,{})};
 
-    let selectedId=null,addMode=false,moveMode=false,bulkActionType='Πότισμα',analysisType='soil',analysisSubView='form',selectedAnalysisId=null,editingAnalysisId=null,harvestCat='olive',harvestSubView='list',harvestRangeYears=1,harvestChartInstance=null;
+    let selectedId=null,addMode=false,moveMode=false,bulkActionType='Πότισμα',analysisType='soil',analysisSubView='form',selectedAnalysisId=null,editingAnalysisId=null,harvestCat='olive',harvestSubView='list',harvestRangeYears=1,harvestChartInstance=null,historyTab='work',selectedYieldLevel=2;
 
     const viewport=$('viewport'),stage=$('map-stage'),farmImg=$('farm-img'),pinsLayer=$('pins-layer'),noImgOverlay=$('no-image-overlay'),imgStatusMsg=$('img-status-msg'),filterPopover=$('filter-popover'),menuPopover=$('menu-popover'),bulkHubModal=$('bulk-hub-modal'),bulkModal=$('bulk-modal'),analysesModal=$('analyses-modal'),harvestModal=$('harvest-modal'),modal=$('settings-modal');
 
@@ -269,7 +290,7 @@
     let pointers=new Map(),lastPan=null,lastPinchDist=null,movedDuringTap=false;
     viewport.addEventListener('pointerdown',e=>{if(e.target.closest('button,#tree-sheet,#settings-modal,#bulk-modal,#bulk-hub-modal,#analyses-modal,#harvest-modal,#filter-popover,#menu-popover'))return;filterPopover.classList.add('hidden');menuPopover.classList.add('hidden');viewport.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});movedDuringTap=false;if(pointers.size===1)lastPan={x:e.clientX,y:e.clientY};else if(pointers.size===2){const p=[...pointers.values()];lastPinchDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}});
     viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1&&lastPan){const dx=e.clientX-lastPan.x,dy=e.clientY-lastPan.y;if(Math.hypot(dx,dy)>4)movedDuringTap=true;tx+=dx;ty+=dy;lastPan={x:e.clientX,y:e.clientY};applyTransform()}else if(pointers.size===2){movedDuringTap=true;const p=[...pointers.values()],dist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),r=viewport.getBoundingClientRect();if(lastPinchDist&&dist>0)zoomAt(dist/lastPinchDist,(p[0].x+p[1].x)/2-r.left,(p[0].y+p[1].y)/2-r.top);lastPinchDist=dist}});
-    const endPointer=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(pointers.size<2)lastPinchDist=null;if(!pointers.size)lastPan=null;if(!movedDuringTap&&!pointers.size&&(addMode||moveMode)){const r=viewport.getBoundingClientRect(),px=Math.min(99,Math.max(1,(((e.clientX-r.left-tx)/scale)/imgW)*100)),py=Math.min(99,Math.max(1,(((e.clientY-r.top-ty)/scale)/imgH)*100));if(moveMode&&selectedId){const t=trees.find(x=>x.id===selectedId);if(t){t.x=px;t.y=py;saveTrees();renderPins()}setMoveMode(false);openSheet(selectedId)}else if(addMode){const nt={id:'t_'+Date.now(),name:'Νέο σημείο #'+(trees.length+1),type:'olive',status:'Υγιές',notes:'',x:px,y:py,logs:[]};trees.push(nt);visibleCats[nt.type]=true;saveFilters();saveTrees();setAddMode(false);renderFilterUI();renderPins();openSheet(nt.id)}}};
+    const endPointer=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(pointers.size<2)lastPinchDist=null;if(!pointers.size)lastPan=null;if(!movedDuringTap&&!pointers.size&&(addMode||moveMode)){const r=viewport.getBoundingClientRect(),px=Math.min(99,Math.max(1,(((e.clientX-r.left-tx)/scale)/imgW)*100)),py=Math.min(99,Math.max(1,(((e.clientY-r.top-ty)/scale)/imgH)*100));if(moveMode&&selectedId){const t=trees.find(x=>x.id===selectedId);if(t){t.x=px;t.y=py;saveTrees();renderPins()}setMoveMode(false);openSheet(selectedId)}else if(addMode){const nt={id:'t_'+Date.now(),name:'Νέο σημείο #'+(trees.length+1),type:'olive',status:'Υγιές',notes:'',x:px,y:py,logs:[],yields:[]};trees.push(nt);visibleCats[nt.type]=true;saveFilters();saveTrees();setAddMode(false);renderFilterUI();renderPins();openSheet(nt.id)}}};
     viewport.addEventListener('pointerup',endPointer);viewport.addEventListener('pointercancel',endPointer);
     viewport.addEventListener('wheel',e=>{e.preventDefault();const r=viewport.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 
@@ -365,22 +386,40 @@
       const canvas=$('harvest-chart-canvas');if(!canvas||typeof Chart==='undefined')return;
       const cy=new Date().getFullYear(),sy=cy-harvestRangeYears+1;
       const items=harvestLogs.filter(h=>h.cat===harvestCat&&h.date&&parseInt(String(h.date).slice(0,4),10)>=sy&&parseInt(String(h.date).slice(0,4),10)<=cy);
-      let labels=[],fruitData=[],oilKgData=[],oilPctData=[];
+      let labels=[],fruitData=[],oilKgData=[],remFruitData=[],oilPctData=[];
       if(harvestRangeYears===1){
         const s=items.slice().sort((a,b)=>a.date.localeCompare(b.date));
-        labels=s.map(x=>x.date);fruitData=s.map(x=>parseFloat(x.kg)||0);oilKgData=s.map(x=>Number(oilKgOf(x).toFixed(1)));oilPctData=s.map(x=>{const r=computeOliveRatio([x]);return r!==null?Number(r.toFixed(2)):null});
+        labels=s.map(x=>x.date);
+        fruitData=s.map(x=>parseFloat(x.kg)||0);
+        oilKgData=s.map(x=>Number(Math.min(parseFloat(x.kg)||0,oilKgOf(x)).toFixed(1)));
+        remFruitData=fruitData.map((f,i)=>Number(Math.max(0,f-oilKgData[i]).toFixed(1)));
+        oilPctData=s.map(x=>{const r=computeOliveRatio([x]);return r!==null?Number(r.toFixed(2)):null});
       }else{
-        for(let y=sy;y<=cy;y++){labels.push(String(y));const yi=items.filter(x=>parseInt(String(x.date).slice(0,4),10)===y);fruitData.push(yi.reduce((s,x)=>s+(parseFloat(x.kg)||0),0));oilKgData.push(yi.reduce((s,x)=>s+oilKgOf(x),0));const r=computeOliveRatio(yi);oilPctData.push(r!==null?Number(r.toFixed(2)):null)}
+        for(let y=sy;y<=cy;y++){
+          labels.push(String(y));
+          const yi=items.filter(x=>parseInt(String(x.date).slice(0,4),10)===y);
+          const f=yi.reduce((s,x)=>s+(parseFloat(x.kg)||0),0);
+          const o=Math.min(f,yi.reduce((s,x)=>s+oilKgOf(x),0));
+          fruitData.push(Number(f.toFixed(1)));
+          oilKgData.push(Number(o.toFixed(1)));
+          remFruitData.push(Number(Math.max(0,f-o).toFixed(1)));
+          const r=computeOliveRatio(yi);oilPctData.push(r!==null?Number(r.toFixed(2)):null);
+        }
       }
       if(harvestChartInstance)harvestChartInstance.destroy();
-      const datasets=[{type:'bar',label:harvestCat==='olive'?'Καρπός (kg)':'Κιλά (kg)',data:fruitData,backgroundColor:'rgba(38,56,41,.80)',borderColor:'#263829',borderWidth:1,stack:'kgStack',yAxisID:'yKg'}];
-      const scales={x:{stacked:true,grid:{display:false},ticks:{font:{size:10}}},yKg:{type:'linear',position:'left',stacked:true,beginAtZero:true,title:{display:true,text:'Κιλά (kg)',font:{size:11,weight:'bold'}},ticks:{font:{size:10}}}};
+      const datasets=harvestCat==='olive'?[
+        {type:'bar',label:'Λάδι (kg)',data:oilKgData,backgroundColor:'rgba(22,163,74,.82)',borderColor:'#15803d',borderWidth:1,stack:'kgStack',yAxisID:'yKg'},
+        {type:'bar',label:'Υπόλοιπος καρπός (kg)',data:remFruitData,backgroundColor:'rgba(38,56,41,.80)',borderColor:'#263829',borderWidth:1,stack:'kgStack',yAxisID:'yKg'},
+        {type:'line',label:'Ελαιοπεριεκτικότητα (%) [αναλογία]',data:oilPctData,borderColor:'#d97706',backgroundColor:'#d97706',borderWidth:2.5,tension:.25,spanGaps:true,pointRadius:4,yAxisID:'yOil'}
+      ]:[
+        {type:'bar',label:'Κιλά (kg)',data:fruitData,backgroundColor:'rgba(38,56,41,.80)',borderColor:'#263829',borderWidth:1,yAxisID:'yKg'}
+      ];
+      const scales={x:{stacked:harvestCat==='olive',grid:{display:false},ticks:{font:{size:10}}},yKg:{type:'linear',position:'left',stacked:harvestCat==='olive',beginAtZero:true,title:{display:true,text:'Κιλά (kg)',font:{size:11,weight:'bold'}},ticks:{font:{size:10}}}};
       if(harvestCat==='olive'){
-        datasets.push({type:'bar',label:'Λάδι (kg)',data:oilKgData,backgroundColor:'rgba(22,163,74,.78)',borderColor:'#15803d',borderWidth:1,stack:'kgStack',yAxisID:'yKg'},{type:'line',label:'Ελαιοπεριεκτικότητα (%) [αναλογία]',data:oilPctData,borderColor:'#d97706',backgroundColor:'#d97706',borderWidth:2.5,tension:.25,spanGaps:true,pointRadius:4,yAxisID:'yOil'});
         scales.yOil={type:'linear',position:'right',beginAtZero:true,suggestedMax:30,grid:{drawOnChartArea:false},title:{display:true,text:'Ελαιοπεριεκτικότητα (%)',color:'#b45309',font:{size:11,weight:'bold'}},ticks:{color:'#b45309',font:{size:10}}};
-        $('harvest-chart-note').textContent=`Στήλη Υ αριστερά: Καρπός & Λάδι (kg) • Δεξιά: Ελαιοπεριεκτικότητα (%) ως αναλογία • ${harvestRangeYears} ${harvestRangeYears===1?'έτος':'έτη'}`;
+        $('harvest-chart-note').textContent=`Το λάδι είναι στη βάση και περιλαμβάνεται στα κιλά του καρπού • ${harvestRangeYears} ${harvestRangeYears===1?'έτος':'έτη'}`;
       }else $('harvest-chart-note').textContent=`Άξονας Υ: Κιλά (kg) • Εύρος: ${harvestRangeYears} ${harvestRangeYears===1?'έτος':'έτη'}`;
-      harvestChartInstance=new Chart(canvas.getContext('2d'),{data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},scales}});
+      harvestChartInstance=new Chart(canvas.getContext('2d'),{data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{font:{size:10}}},tooltip:{callbacks:{afterBody:ctx=>harvestCat==='olive'&&ctx.length?`Σύνολο καρπού: ${fruitData[ctx[0].dataIndex]} kg`:''}}},scales}});
     }
     function refreshHarvestUI(){
       document.querySelectorAll('.hcat-tab').forEach(b=>setTabCls(b,b.dataset.hcat===harvestCat));
@@ -440,18 +479,74 @@
     $('btn-add-mode').onclick=()=>{filterPopover.classList.add('hidden');menuPopover.classList.add('hidden');closeSheet();setAddMode(true)};
     $('btn-cancel-add').onclick=()=>{setAddMode(false);setMoveMode(false)};
 
+    const fruitEmoji=t=>CATEGORIES[normalizeType(t?.type)]?.fruit||'🌿';
+    const yieldGlyph=(t,lv)=>lv===0?'—':fruitEmoji(t).repeat(Math.min(lv,4));
+    function renderYieldPicker(t){
+      const p=$('yield-picker');p.innerHTML='';
+      const cur=YIELD_LEVELS[selectedYieldLevel]||YIELD_LEVELS[0];
+      $('yield-selected-label').textContent=`${yieldGlyph(t,cur.v)} ${cur.label}`;
+      YIELD_LEVELS.forEach(l=>{
+        const b=document.createElement('button');b.type='button';
+        b.className=`py-2 px-1 rounded-xl border text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition ${selectedYieldLevel===l.v?l.cls+' ring-2 ring-amber-500/50':'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'}`;
+        b.innerHTML=`<span class="text-xs leading-none">${l.v===0?'⭕':fruitEmoji(t)}</span><span class="leading-tight text-center">${l.label}</span>`;
+        b.onclick=()=>{selectedYieldLevel=l.v;renderYieldPicker(t)};
+        p.appendChild(b);
+      });
+    }
+    function renderYields(t){
+      const list=$('yield-list');list.innerHTML='';
+      const ys=(Array.isArray(t.yields)?t.yields:[]).slice().sort((a,b)=>b.year-a.year);
+      if(!ys.length){list.innerHTML='<li class="text-stone-400 text-center py-4">Δεν έχει δηλωθεί παραγωγή ακόμα.</li>';return}
+      ys.forEach(y=>{
+        const m=YIELD_LEVELS[y.level]||YIELD_LEVELS[0];
+        const li=document.createElement('li');li.className='p-2.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-2';
+        li.innerHTML=`<div><div class="font-bold text-stone-800">${y.year} <span class="ml-1.5 text-[11px] px-2 py-0.5 rounded-full border ${m.cls}">${yieldGlyph(t,y.level)} ${m.label}</span></div>${y.note?`<div class="text-stone-600 mt-1">${y.note}</div>`:''}</div><button type="button" class="text-stone-400 hover:text-red-600 text-xs px-1.5">✕</button>`;
+        li.querySelector('button').onclick=()=>{t.yields=(t.yields||[]).filter(x=>x.year!==y.year);saveTrees();renderYields(t);updateHistoryCount(t)};
+        list.appendChild(li);
+      });
+    }
+    function updateHistoryCount(t){
+      const lc=Array.isArray(t.logs)?t.logs.length:0,yc=Array.isArray(t.yields)?t.yields.length:0;
+      $('history-count').textContent=lc+yc;
+    }
+    function switchHistoryTab(tab){
+      historyTab=tab;
+      setTabCls($('htab-work'),tab==='work');
+      setTabCls($('htab-yield'),tab==='yield');
+      $('history-work-view').classList.toggle('hidden',tab!=='work');
+      $('history-yield-view').classList.toggle('hidden',tab!=='yield');
+      const t=trees.find(x=>x.id===selectedId);
+      if(t&&tab==='yield'){renderYieldPicker(t);renderYields(t)}
+    }
+    $('htab-work').onclick=()=>switchHistoryTab('work');
+    $('htab-yield').onclick=()=>switchHistoryTab('yield');
+    $('btn-save-yield').onclick=()=>{
+      const t=trees.find(x=>x.id===selectedId);if(!t)return;
+      const year=parseInt($('yield-year').value,10)||new Date().getFullYear(),note=$('yield-note').value.trim();
+      t.yields=Array.isArray(t.yields)?t.yields:[];
+      const idx=t.yields.findIndex(x=>x.year===year);
+      if(idx!==-1)t.yields[idx]={year,level:selectedYieldLevel,note};
+      else t.yields.push({year,level:selectedYieldLevel,note});
+      $('yield-note').value='';saveTrees();renderYields(t);updateHistoryCount(t);
+    };
+
     const sheet=$('tree-sheet'),historyPanel=$('history-panel');
     function openSheet(id){
       const t=trees.find(x=>x.id===id);if(!t)return;selectedId=id;
       const cat=normalizeType(t.type),logs=Array.isArray(t.logs)?t.logs:[],last=logs[logs.length-1];
-      $('sheet-icon').textContent=CATEGORIES[cat].icon;$('sheet-title').value=t.name;$('sheet-type').value=cat;$('sheet-status').value=t.status;$('sheet-notes').value=t.notes||'';$('history-count').textContent=logs.length;
+      $('sheet-icon').textContent=CATEGORIES[cat].icon;$('sheet-title').value=t.name;$('sheet-type').value=cat;$('sheet-status').value=t.status;$('sheet-notes').value=t.notes||'';
+      updateHistoryCount(t);
       const pv=$('latest-log-preview');if(last){pv.textContent=`Τελευταία εργασία: ${last.cat} • ${last.date}${last.note?' • '+last.note:''}`;pv.classList.remove('hidden')}else pv.classList.add('hidden');
-      historyPanel.classList.add('hidden');$('log-date').value=today();renderLogs(t);sheet.classList.remove('closed');renderPins();
+      historyPanel.classList.add('hidden');$('log-date').value=today();$('yield-year').value=new Date().getFullYear();
+      const curY=(t.yields||[]).find(y=>y.year===new Date().getFullYear());
+      selectedYieldLevel=curY?curY.level:2;
+      renderLogs(t);renderYieldPicker(t);renderYields(t);switchHistoryTab('work');
+      sheet.classList.remove('closed');renderPins();
     }
     const closeSheet=()=>{sheet.classList.add('closed');selectedId=null;renderPins()};
     $('btn-toggle-history').onclick=()=>historyPanel.classList.toggle('hidden');
     function renderLogs(t){
-      const list=$('log-list');list.innerHTML='';const logs=Array.isArray(t.logs)?t.logs:[];$('history-count').textContent=logs.length;
+      const list=$('log-list');list.innerHTML='';const logs=Array.isArray(t.logs)?t.logs:[];updateHistoryCount(t);
       logs.slice().reverse().forEach((log,idx)=>{const li=document.createElement('li');li.className='p-2.5 rounded-xl bg-white border border-stone-200 flex justify-between items-start gap-2';li.innerHTML=`<div><span class="font-bold text-stone-800">${log.cat}</span><span class="text-stone-400 ml-1">${log.date}</span>${log.bulkId?'<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">μαζικό</span>':''}<div class="text-stone-600 mt-0.5">${log.note||''}</div></div><button type="button" class="text-stone-400 hover:text-red-600 text-xs">✕</button>`;li.querySelector('button').onclick=()=>{t.logs.splice(logs.length-1-idx,1);saveTrees();renderLogs(t)};list.appendChild(li)});
     }
     $('btn-close-sheet').onclick=closeSheet;
@@ -463,7 +558,7 @@
     $('btn-settings').onclick=()=>{filterPopover.classList.add('hidden');menuPopover.classList.add('hidden');modal.classList.remove('hidden')};
     $('btn-close-settings').onclick=()=>modal.classList.add('hidden');
     $('btn-export-json').onclick=()=>{const blob=new Blob([JSON.stringify({trees,bulkLogs,analyses,harvestLogs,visibleCats,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`ktima-backup-${today()}.json`;a.click();URL.revokeObjectURL(u)};
-    $('import-json').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d.trees)){trees=d.trees.map(t=>({...t,type:normalizeType(t.type),logs:Array.isArray(t.logs)?t.logs:[]}));if(Array.isArray(d.bulkLogs)){bulkLogs=d.bulkLogs;saveBulkLogs()}if(d.analyses&&typeof d.analyses==='object'){analyses={soil:Array.isArray(d.analyses.soil)?d.analyses.soil:[],leaf:Array.isArray(d.analyses.leaf)?d.analyses.leaf:[]};saveAnalyses()}if(Array.isArray(d.harvestLogs)){harvestLogs=d.harvestLogs;saveHarvest()}if(d.visibleCats&&typeof d.visibleCats==='object'){visibleCats={...visibleCats,...d.visibleCats};saveFilters()}saveTrees();renderPins();alert('Το backup εισήχθη επιτυχώς!');modal.classList.add('hidden')}}catch{alert('Μη έγκυρο αρχείο JSON.')}};r.readAsText(f)});
+    $('import-json').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(Array.isArray(d.trees)){trees=d.trees.map(t=>({...t,type:normalizeType(t.type),logs:Array.isArray(t.logs)?t.logs:[],yields:Array.isArray(t.yields)?t.yields:[]}));if(Array.isArray(d.bulkLogs)){bulkLogs=d.bulkLogs;saveBulkLogs()}if(d.analyses&&typeof d.analyses==='object'){analyses={soil:Array.isArray(d.analyses.soil)?d.analyses.soil:[],leaf:Array.isArray(d.analyses.leaf)?d.analyses.leaf:[]};saveAnalyses()}if(Array.isArray(d.harvestLogs)){harvestLogs=d.harvestLogs;saveHarvest()}if(d.visibleCats&&typeof d.visibleCats==='object'){visibleCats={...visibleCats,...d.visibleCats};saveFilters()}saveTrees();renderPins();alert('Το backup εισήχθη επιτυχώς!');modal.classList.add('hidden')}}catch{alert('Μη έγκυρο αρχείο JSON.')}};r.readAsText(f)});
 
     async function loadWeather(){
       try{
