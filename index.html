@@ -63,7 +63,8 @@
         <button id="hub-prune" type="button" class="py-2.5 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 border border-stone-300 text-stone-900 text-xs font-bold flex items-center justify-center gap-1.5"><span>✂️</span><span>Κλάδεμα</span></button>
       </div>
       <div class="pt-2 border-t border-stone-200 flex-1 flex flex-col min-h-0">
-        <div class="flex items-center justify-between mb-2"><h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">📜 Ιστορικό μαζικών</h4><span id="hub-history-count" class="text-[11px] text-stone-500">0 εγγραφές</span></div>
+        <div class="flex items-center justify-between mb-1.5"><h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">📜 Ιστορικό μαζικών</h4><span id="hub-history-count" class="text-[11px] text-stone-500">0 εγγραφές</span></div>
+        <div id="bulk-filter-bar" class="flex flex-wrap gap-1 mb-2"></div>
         <p class="text-[11px] text-stone-500 mb-2">Η διαγραφή αφαιρεί την καταχώρηση από όλα τα δέντρα της παρτίδας, χωρίς να επηρεάζει τις σημειώσεις τους.</p>
         <ul id="bulk-history-list" class="space-y-2 overflow-y-auto text-xs flex-1"></ul>
       </div>
@@ -175,7 +176,6 @@
     </div>
   </div>
 
-  <!-- Costs Modal (Ταμειακή βάση + Ετήσια μπάρα + Drill-down ανά έτος) -->
   <div id="costs-modal" class="hidden fixed inset-0 bg-black/55 z-50 flex items-center justify-center p-3">
     <div class="bg-[#faf7f2] rounded-2xl w-full max-w-lg p-4 sm:p-5 shadow-2xl space-y-3 max-h-[90dvh] flex flex-col">
       <div class="flex items-center justify-between"><h3 class="font-bold text-stone-800 text-base">💶 Κοστολόγηση (ταμειακή)</h3><button id="btn-close-costs" type="button" class="w-8 h-8 rounded-full bg-stone-200 text-stone-700 font-bold">✕</button></div>
@@ -183,7 +183,6 @@
         <button id="csub-list" type="button" class="flex-1 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-bold">📋 Καταχωρήσεις</button>
         <button id="csub-report" type="button" class="flex-1 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold">📊 Report ανά έτος</button>
       </div>
-
       <div id="costs-list-view" class="flex-1 flex flex-col gap-3 min-h-0 overflow-y-auto">
         <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2.5">
           <div id="cost-edit-banner" class="hidden text-[11px] bg-amber-50 border border-amber-200 text-amber-900 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
@@ -211,7 +210,6 @@
         <div id="costs-summary" class="text-xs text-stone-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></div>
         <ul id="costs-list" class="space-y-2 text-xs"></ul>
       </div>
-
       <div id="costs-report-view" class="hidden flex-1 flex flex-col gap-2.5 overflow-y-auto">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-semibold text-stone-500">Εύρος:</span>
@@ -224,10 +222,7 @@
         <div class="bg-white rounded-xl border border-stone-200 p-3 relative" style="height:230px;"><canvas id="costs-chart-canvas"></canvas></div>
         <p class="text-[11px] text-stone-500 text-center">Πάτησε πάνω σε ένα έτος στη μπάρα για αναλυτικές δαπάνες.</p>
         <div id="costs-year-detail" class="p-3 rounded-xl bg-white border border-stone-200 space-y-2 text-xs">
-          <div class="flex items-center justify-between">
-            <span id="costs-year-title" class="font-bold text-stone-800">Επίλεξε έτος</span>
-            <span id="costs-year-total" class="font-bold text-emerald-800">0.00 €</span>
-          </div>
+          <div class="flex items-center justify-between"><span id="costs-year-title" class="font-bold text-stone-800">Επίλεξε έτος</span><span id="costs-year-total" class="font-bold text-emerald-800">0.00 €</span></div>
           <div id="costs-year-breakdown" class="grid grid-cols-2 gap-1.5 text-[11px]"></div>
           <ul id="costs-year-items" class="space-y-1.5 pt-1 border-t border-stone-100"></ul>
         </div>
@@ -279,7 +274,8 @@
         </div>
         <div id="history-work-view">
           <div class="grid grid-cols-3 gap-1.5 mb-2"><select id="log-cat" class="rounded-lg border border-stone-300 bg-white px-2 py-2 text-xs"><option>Πότισμα</option><option>Ράντισμα</option><option>Λίπανση</option><option>Κλάδεμα</option><option>Ασθένεια</option><option>Παραγωγή</option></select><input id="log-date" type="date" class="rounded-lg border border-stone-300 bg-white px-2 py-2 text-xs col-span-2" /></div>
-          <div class="flex gap-1.5 mb-3"><input id="log-note" type="text" placeholder="Λεπτομέρειες (π.χ. χαλκός, κιλά)..." class="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs" /><button id="btn-add-log" type="button" class="px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold">Προσθήκη</button></div>
+          <div class="flex gap-1.5 mb-2"><input id="log-note" type="text" placeholder="Λεπτομέρειες (π.χ. χαλκός, κιλά)..." class="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs" /><button id="btn-add-log" type="button" class="px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold">Προσθήκη</button></div>
+          <div id="log-filter-bar" class="flex flex-wrap gap-1 mb-2"></div>
           <ul id="log-list" class="space-y-1.5 text-xs"></ul>
         </div>
         <div id="history-yield-view" class="hidden space-y-2.5">
@@ -319,6 +315,8 @@
     const COST_CATS={water:{label:'Πότισμα',icon:'💧',color:'#0284c7'},input:{label:'Λίπανση/προστασία',icon:'🧪',color:'#16a34a'},tools:{label:'Εργαλεία/εξοπλισμός',icon:'🛠️',color:'#d97706'},misc:{label:'Διάφορα',icon:'📦',color:'#64748b'}};
     const YIELD_LEVELS=[{v:0,label:'Καθόλου',cls:'bg-stone-100 text-stone-500 border-stone-200'},{v:1,label:'Λίγο',cls:'bg-amber-50 text-amber-800 border-amber-200'},{v:2,label:'Μέτρια',cls:'bg-lime-50 text-lime-800 border-lime-300'},{v:3,label:'Πολύ',cls:'bg-emerald-100 text-emerald-900 border-emerald-400'},{v:4,label:'Πάρα πολύ',cls:'bg-[#263829] text-white border-[#263829]'}];
     const BULK_META={'Πότισμα':{icon:'💧',title:'Μαζικό Πότισμα ανά κατηγορία'},'Ράντισμα':{icon:'🚿',title:'Μαζικό Ράντισμα ανά κατηγορία'},'Λίπανση':{icon:'🌱',title:'Μαζική Λίπανση ανά κατηγορία'},'Κλάδεμα':{icon:'✂️',title:'Μαζικό Κλάδεμα ανά κατηγορία'}};
+    const WORK_FILTERS=['Όλα','Πότισμα','Ράντισμα','Λίπανση','Κλάδεμα','Ασθένεια','Παραγωγή'];
+    const BULK_FILTERS=['Όλα','Πότισμα','Ράντισμα','Λίπανση','Κλάδεμα'];
     const P=(key,label,unit,target,min,max)=>({key,label,unit,target,min,max});
     const SOIL_PARAMS=[P('texture','Μηχανική σύσταση','','Αργιλοπηλώδες',null,null),P('ph','pH','','6.5 - 7.8',6.5,7.8),P('ec','Αγωγιμότητα','mS/cm','< 1.5',null,1.5),P('cl','Χλωριούχα (Cl-)','meq/L','< 4.0',null,4),P('n_total','Ολικό άζωτο (N)','%','0.12 - 0.20',.12,.2),P('p','Φώσφορος (P)','ppm','15 - 40',15,40),P('k','Κάλιο (K)','ppm','180 - 300',180,300),P('b','Βόριο (B)','ppm','0.5 - 2.0',.5,2),P('caco3_total','Ολικό ανθρακικό ασβέστιο','%','< 15',null,15),P('caco3_active','Ενεργό ανθρακικό ασβέστιο','%','< 6',null,6),P('ca','Ασβέστιο (Ca)','ppm','1500 - 3500',1500,3500),P('mn','Μαγγάνιο (Mn)','ppm','5 - 25',5,25),P('mg','Μαγνήσιο (Mg)','ppm','120 - 300',120,300),P('fe','Σίδηρος (Fe)','ppm','4.5 - 20',4.5,20),P('cu','Χαλκός (Cu)','ppm','1.0 - 10',1,10),P('zn','Ψευδάργυρος (Zn)','ppm','1.0 - 5.0',1,5),P('na','Νάτριο (Na)','meq/L','< 3.0',null,3),P('om','Οργανική ουσία','%','2.0 - 4.0',2,4)];
     const LEAF_PARAMS=[P('n','Άζωτο (N)','%','1.5 - 2.0',1.5,2),P('p','Φώσφορος (P)','%','0.10 - 0.30',.1,.3),P('k','Κάλιο (K)','%','0.8 - 1.2',.8,1.2),P('b','Βόριο (B)','ppm','19 - 150',19,150),P('ca','Ασβέστιο (Ca)','%','1.0 - 3.0',1,3),P('mn','Μαγγάνιο (Mn)','ppm','20 - 100',20,100),P('mg','Μαγνήσιο (Mg)','%','0.10 - 0.30',.1,.3),P('fe','Σίδηρος (Fe)','ppm','50 - 250',50,250),P('cu','Χαλκός (Cu)','ppm','4 - 20',4,20),P('zn','Ψευδάργυρος (Zn)','ppm','10 - 50',10,50),P('moisture','Υγρασία','%','50 - 65',50,65),P('ash','Τέφρα','%','4 - 8',4,8)];
@@ -339,7 +337,7 @@
     let costLogs=readLS(K.c,[]);if(!Array.isArray(costLogs))costLogs=[];
     let visibleCats={olive:true,citrus:true,fruit:true,vine:true,empty:true,...readLS(K.f,{})};
 
-    let selectedId=null,addMode=false,moveMode=false,bulkActionType='Πότισμα',analysisType='soil',analysisSubView='form',selectedAnalysisId=null,editingAnalysisId=null,harvestCat='olive',harvestSubView='list',harvestRangeYears=1,harvestChartInstance=null,editingHarvestId=null,historyTab='work',selectedYieldLevel=2,costSubView='list',costRangeYears=5,costChartInstance=null,editingCostId=null,selectedCostYear=new Date().getFullYear();
+    let selectedId=null,addMode=false,moveMode=false,bulkActionType='Πότισμα',bulkFilter='Όλα',logFilter='Όλα',analysisType='soil',analysisSubView='form',selectedAnalysisId=null,editingAnalysisId=null,harvestCat='olive',harvestSubView='list',harvestRangeYears=1,harvestChartInstance=null,editingHarvestId=null,historyTab='work',selectedYieldLevel=2,costSubView='list',costRangeYears=5,costChartInstance=null,editingCostId=null,selectedCostYear=new Date().getFullYear();
 
     const viewport=$('viewport'),stage=$('map-stage'),farmImg=$('farm-img'),pinsLayer=$('pins-layer'),noImgOverlay=$('no-image-overlay'),imgStatusMsg=$('img-status-msg'),filterPopover=$('filter-popover'),menuPopover=$('menu-popover'),bulkHubModal=$('bulk-hub-modal'),bulkModal=$('bulk-modal'),analysesModal=$('analyses-modal'),harvestModal=$('harvest-modal'),costsModal=$('costs-modal'),modal=$('settings-modal');
 
@@ -362,7 +360,19 @@
     viewport.addEventListener('wheel',e=>{e.preventDefault();const r=viewport.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 
     const saveTrees=()=>writeLS(K.t,trees),saveFilters=()=>writeLS(K.f,visibleCats),saveBulkLogs=()=>{writeLS(K.b,bulkLogs);updateBadges()},saveAnalyses=()=>writeLS(K.a,analyses),saveHarvest=()=>{writeLS(K.h,harvestLogs);updateBadges()},saveCosts=()=>{writeLS(K.c,costLogs);updateBadges()};
-    const updateBadges=()=>{$('bulk-history-badge').textContent=String(bulkLogs.length);$('hub-history-count').textContent=`${bulkLogs.length} ${bulkLogs.length===1?'εγγραφή':'εγγραφές'}`;$('harvest-badge').textContent=String(harvestLogs.length);$('costs-badge').textContent=String(costLogs.length)};
+    const updateBadges=()=>{$('bulk-history-badge').textContent=String(bulkLogs.length);$('harvest-badge').textContent=String(harvestLogs.length);$('costs-badge').textContent=String(costLogs.length)};
+
+    function renderFilterChips(container,options,active,onSelect){
+      container.innerHTML='';
+      options.forEach(opt=>{
+        const b=document.createElement('button');b.type='button';
+        const isOn=active===opt;
+        b.className=`px-2 py-1 rounded-lg text-[10px] font-bold border transition ${isOn?'bg-[#263829] text-white border-[#263829]':'bg-white text-stone-600 border-stone-200 hover:bg-stone-100'}`;
+        b.textContent=opt==='Όλα'?'Όλα':`${BULK_META[opt]?.icon?BULK_META[opt].icon+' ':''}${opt}`;
+        b.onclick=()=>{onSelect(opt)};
+        container.appendChild(b);
+      });
+    }
 
     $('btn-menu').onclick=e=>{e.stopPropagation();filterPopover.classList.add('hidden');updateBadges();menuPopover.classList.toggle('hidden')};
 
@@ -378,9 +388,13 @@
       saveTrees();saveBulkLogs();bulkModal.classList.add('hidden');renderBulkHistory();alert(`Καταχωρήθηκε "${bulkActionType}" σε ${updated} σημεία (${date}).`);
     };
     function renderBulkHistory(){
-      updateBadges();const list=$('bulk-history-list');list.innerHTML='';
-      if(!bulkLogs.length){list.innerHTML='<li class="text-stone-400 text-center py-6">Δεν υπάρχουν μαζικές καταχωρήσεις.</li>';return}
-      bulkLogs.slice().reverse().forEach(entry=>{
+      updateBadges();
+      renderFilterChips($('bulk-filter-bar'),BULK_FILTERS,bulkFilter,opt=>{bulkFilter=opt;renderBulkHistory()});
+      const filtered=bulkFilter==='Όλα'?bulkLogs:bulkLogs.filter(b=>b.action===bulkFilter);
+      $('hub-history-count').textContent=bulkFilter==='Όλα'?`${bulkLogs.length} ${bulkLogs.length===1?'εγγραφή':'εγγραφές'}`:`${filtered.length} / ${bulkLogs.length}`;
+      const list=$('bulk-history-list');list.innerHTML='';
+      if(!filtered.length){list.innerHTML=`<li class="text-stone-400 text-center py-6">${bulkFilter==='Όλα'?'Δεν υπάρχουν μαζικές καταχωρήσεις.':'Δεν υπάρχουν καταχωρήσεις για "'+bulkFilter+'".'}</li>`;return}
+      filtered.slice().reverse().forEach(entry=>{
         const li=document.createElement('li');li.className='p-3 rounded-xl bg-white border border-stone-200 flex items-start justify-between gap-2';
         li.innerHTML=`<div><div class="font-bold text-stone-800">${BULK_META[entry.action]?.icon||'📦'} ${entry.action} • ${entry.catLabel}</div><div class="text-stone-500 mt-0.5">${entry.date} • ${entry.count} σημεία</div>${entry.note?`<div class="text-stone-600 mt-0.5">${entry.note}</div>`:''}</div><button type="button" class="px-2.5 py-1.5 rounded-lg bg-red-100 text-red-700 font-semibold shrink-0 hover:bg-red-200">Διαγραφή</button>`;
         li.querySelector('button').onclick=()=>{if(!confirm(`Να διαγραφεί μαζικά το "${entry.action}" (${entry.date}) από ${entry.count} σημεία;`))return;trees.forEach(t=>{if(Array.isArray(t.logs))t.logs=t.logs.filter(l=>l.bulkId!==entry.id)});bulkLogs=bulkLogs.filter(b=>b.id!==entry.id);saveTrees();saveBulkLogs();renderBulkHistory();if(selectedId){const cur=trees.find(x=>x.id===selectedId);if(cur)renderLogs(cur)}};
@@ -440,7 +454,6 @@
     $('btn-export-analysis-csv').onclick=()=>{const rec=getCurrentReportRecord();if(!rec)return alert('Δεν υπάρχει ανάλυση για εξαγωγή.');const rows=[['Τύπος',analysisType==='soil'?'Εδαφολογική':'Φυλλοδιαγνωστική','Ημερομηνία',rec.date,'Εργαστήριο',rec.lab||''],['Παράμετρος','Διάγνωση','Μονάδα','Επιθυμητό όριο','Εικόνα','']];getParams().forEach(p=>{const v=rec.values?.[p.key]??'',t=rec.targets?.[p.key]??p.target;rows.push([p.label,v,p.unit,t,evaluateStatus(v,p.min,p.max).text,''])});const blob=new Blob(['\uFEFF'+rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv;charset=utf-8;'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`analisi-${analysisType}-${rec.date}.csv`;a.click();URL.revokeObjectURL(u)};
     $('btn-print-analysis').onclick=()=>{renderAnalysisReport();window.print()};
 
-    // Harvest
     const oilKgOf=x=>{const ok=parseFloat(x.oilKg);if(!Number.isNaN(ok))return ok;const pct=parseFloat(x.oil),kg=parseFloat(x.kg)||0;return(!Number.isNaN(pct)&&kg>0)?(pct/100)*kg:0};
     function computeOliveRatio(items){
       const tf=items.reduce((s,x)=>s+(parseFloat(x.kg)||0),0);
@@ -496,15 +509,8 @@
         const li=document.createElement('li');li.className='p-3 rounded-xl bg-white border border-stone-200 flex items-start justify-between gap-2';
         const r=computeOliveRatio([h]),om=h.cat==='olive'?`<div class="text-emerald-800 mt-0.5">Λάδι: <b>${h.oilKg!==''&&h.oilKg!==undefined?h.oilKg+' kg':'—'}</b> • Ελαιοπεριεκτικότητα: <b>${r!==null?r.toFixed(2)+'%':'—'}</b> • Οξύτητα: <b>${h.acidity!==''?h.acidity+'%':'—'}</b></div>`:'';
         li.innerHTML=`<div><div class="font-bold text-stone-800">${h.cat==='olive'?`Καρπός: ${h.kg} kg`:`${h.kg} kg`} <span class="text-stone-400 font-normal ml-1">${h.date}</span></div>${om}${h.notes?`<div class="text-stone-600 mt-0.5">${h.notes}</div>`:''}</div><div class="flex items-center gap-1 shrink-0"><button type="button" class="h-edit text-stone-600 hover:text-amber-700 text-xs px-1.5 py-1 rounded bg-stone-100">✏️</button><button type="button" class="h-del text-stone-400 hover:text-red-600 text-xs px-1.5 py-1 rounded bg-stone-100">✕</button></div>`;
-        li.querySelector('.h-edit').onclick=()=>{
-          editingHarvestId=h.id;$('harvest-edit-banner').classList.remove('hidden');$('btn-add-harvest').textContent='💾 Αποθήκευση αλλαγών';
-          $('harvest-date').value=h.date||'';$('harvest-kg').value=h.kg??'';$('harvest-oil-kg').value=h.oilKg??'';$('harvest-oil').value=h.oil??'';$('harvest-acidity').value=h.acidity??'';$('harvest-notes').value=h.notes||'';
-        };
-        li.querySelector('.h-del').onclick=()=>{
-          if(!confirm(`Να διαγραφεί η καταχώρηση συγκομιδής (${h.date}, ${h.kg} kg);`))return;
-          harvestLogs=harvestLogs.filter(x=>x.id!==h.id);if(editingHarvestId===h.id)resetHarvestForm();
-          saveHarvest();refreshHarvestUI();
-        };
+        li.querySelector('.h-edit').onclick=()=>{editingHarvestId=h.id;$('harvest-edit-banner').classList.remove('hidden');$('btn-add-harvest').textContent='💾 Αποθήκευση αλλαγών';$('harvest-date').value=h.date||'';$('harvest-kg').value=h.kg??'';$('harvest-oil-kg').value=h.oilKg??'';$('harvest-oil').value=h.oil??'';$('harvest-acidity').value=h.acidity??'';$('harvest-notes').value=h.notes||''};
+        li.querySelector('.h-del').onclick=()=>{if(!confirm(`Να διαγραφεί η καταχώρηση συγκομιδής (${h.date}, ${h.kg} kg);`))return;harvestLogs=harvestLogs.filter(x=>x.id!==h.id);if(editingHarvestId===h.id)resetHarvestForm();saveHarvest();refreshHarvestUI()};
         list.appendChild(li);
       });
       if(harvestSubView==='chart')renderHarvestChart();
@@ -524,63 +530,28 @@
       saveHarvest();resetHarvestForm();refreshHarvestUI();
     };
 
-    // Costs (cash basis + stacked bar per year + drill-down)
-    function resetCostForm(){
-      editingCostId=null;$('cost-edit-banner').classList.add('hidden');$('btn-add-cost').textContent='➕ Καταχώρηση δαπάνης';
-      $('cost-date').value=today();$('cost-amount').value='';$('cost-note').value='';
-    }
+    function resetCostForm(){editingCostId=null;$('cost-edit-banner').classList.add('hidden');$('btn-add-cost').textContent='➕ Καταχώρηση δαπάνης';$('cost-date').value=today();$('cost-amount').value='';$('cost-note').value=''}
     function renderCostsYearDetail(year){
       selectedCostYear=year;
       const items=costLogs.filter(c=>c.date&&parseInt(String(c.date).slice(0,4),10)===year).sort((a,b)=>b.date.localeCompare(a.date));
       const total=items.reduce((s,x)=>s+(parseFloat(x.amount)||0),0);
-      $('costs-year-title').textContent=`Έτος ${year}`;
-      $('costs-year-total').textContent=`${total.toFixed(2)} €`;
+      $('costs-year-title').textContent=`Έτος ${year}`;$('costs-year-total').textContent=`${total.toFixed(2)} €`;
       const bd=$('costs-year-breakdown');bd.innerHTML='';
-      Object.entries(COST_CATS).forEach(([k,m])=>{
-        const sum=items.filter(x=>x.cat===k).reduce((s,x)=>s+(parseFloat(x.amount)||0),0);
-        const d=document.createElement('div');d.className='flex items-center justify-between px-2 py-1 rounded bg-stone-50 border border-stone-100';
-        d.innerHTML=`<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${m.color}"></span><span>${m.label}</span></span><b>${sum.toFixed(2)} €</b>`;
-        bd.appendChild(d);
-      });
+      Object.entries(COST_CATS).forEach(([k,m])=>{const sum=items.filter(x=>x.cat===k).reduce((s,x)=>s+(parseFloat(x.amount)||0),0);const d=document.createElement('div');d.className='flex items-center justify-between px-2 py-1 rounded bg-stone-50 border border-stone-100';d.innerHTML=`<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${m.color}"></span><span>${m.label}</span></span><b>${sum.toFixed(2)} €</b>`;bd.appendChild(d)});
       const ul=$('costs-year-items');ul.innerHTML='';
       if(!items.length){ul.innerHTML='<li class="text-stone-400 text-center py-2">Δεν υπάρχουν δαπάνες για το έτος.</li>';return}
-      items.forEach(c=>{
-        const m=COST_CATS[c.cat]||COST_CATS.misc;
-        const li=document.createElement('li');li.className='flex items-center justify-between gap-2 py-1 border-b border-stone-50 last:border-none';
-        li.innerHTML=`<div class="truncate"><span class="font-semibold text-stone-800">${m.icon} ${m.label}</span> <span class="text-stone-400">${c.date}</span>${c.note?`<span class="text-stone-600"> • ${c.note}</span>`:''}</div><b class="text-stone-900 shrink-0">${(parseFloat(c.amount)||0).toFixed(2)} €</b>`;
-        ul.appendChild(li);
-      });
+      items.forEach(c=>{const m=COST_CATS[c.cat]||COST_CATS.misc;const li=document.createElement('li');li.className='flex items-center justify-between gap-2 py-1 border-b border-stone-50 last:border-none';li.innerHTML=`<div class="truncate"><span class="font-semibold text-stone-800">${m.icon} ${m.label}</span> <span class="text-stone-400">${c.date}</span>${c.note?`<span class="text-stone-600"> • ${c.note}</span>`:''}</div><b class="text-stone-900 shrink-0">${(parseFloat(c.amount)||0).toFixed(2)} €</b>`;ul.appendChild(li)});
     }
     function renderCostsChart(){
       const canvas=$('costs-chart-canvas');if(!canvas||typeof Chart==='undefined')return;
-      const cy=new Date().getFullYear(),sy=cy-costRangeYears+1,years=[];
-      for(let y=sy;y<=cy;y++)years.push(y);
-      const datasets=Object.entries(COST_CATS).map(([k,m])=>({
-        label:m.label,
-        data:years.map(y=>Number(costLogs.filter(c=>c.cat===k&&c.date&&parseInt(String(c.date).slice(0,4),10)===y).reduce((s,x)=>s+(parseFloat(x.amount)||0),0).toFixed(2))),
-        backgroundColor:m.color,
-        borderColor:'#fff',
-        borderWidth:1,
-        stack:'costs'
-      }));
+      const cy=new Date().getFullYear(),sy=cy-costRangeYears+1,years=[];for(let y=sy;y<=cy;y++)years.push(y);
+      const datasets=Object.entries(COST_CATS).map(([k,m])=>({label:m.label,data:years.map(y=>Number(costLogs.filter(c=>c.cat===k&&c.date&&parseInt(String(c.date).slice(0,4),10)===y).reduce((s,x)=>s+(parseFloat(x.amount)||0),0).toFixed(2))),backgroundColor:m.color,borderColor:'#fff',borderWidth:1,stack:'costs'}));
       if(costChartInstance)costChartInstance.destroy();
-      costChartInstance=new Chart(canvas.getContext('2d'),{
-        type:'bar',
-        data:{labels:years.map(String),datasets},
-        options:{
-          responsive:true,maintainAspectRatio:false,
-          interaction:{mode:'index',intersect:false},
-          onClick:(_,els)=>{if(els?.length){const y=years[els[0].index];if(y)renderCostsYearDetail(y)}},
-          plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},
-          scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:10}}},y:{stacked:true,beginAtZero:true,ticks:{font:{size:10},callback:v=>v+' €'}}}
-        }
-      });
-      if(!years.includes(selectedCostYear))selectedCostYear=cy;
-      renderCostsYearDetail(selectedCostYear);
+      costChartInstance=new Chart(canvas.getContext('2d'),{type:'bar',data:{labels:years.map(String),datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},onClick:(_,els)=>{if(els?.length){const y=years[els[0].index];if(y)renderCostsYearDetail(y)}},plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:10}}},y:{stacked:true,beginAtZero:true,ticks:{font:{size:10},callback:v=>v+' €'}}}}});
+      if(!years.includes(selectedCostYear))selectedCostYear=cy;renderCostsYearDetail(selectedCostYear);
     }
     function refreshCostsUI(){
-      setTabCls($('csub-list'),costSubView==='list','bg-amber-600 text-white','bg-stone-200 text-stone-800');
-      setTabCls($('csub-report'),costSubView==='report','bg-amber-600 text-white','bg-stone-200 text-stone-800');
+      setTabCls($('csub-list'),costSubView==='list','bg-amber-600 text-white','bg-stone-200 text-stone-800');setTabCls($('csub-report'),costSubView==='report','bg-amber-600 text-white','bg-stone-200 text-stone-800');
       $('costs-list-view').classList.toggle('hidden',costSubView!=='list');$('costs-report-view').classList.toggle('hidden',costSubView!=='report');
       document.querySelectorAll('.crange-btn').forEach(b=>setTabCls(b,parseInt(b.dataset.crange,10)===costRangeYears));
       const total=costLogs.reduce((s,x)=>s+(parseFloat(x.amount)||0),0);
@@ -588,8 +559,7 @@
       const list=$('costs-list');list.innerHTML='';
       if(!costLogs.length)list.innerHTML='<li class="text-stone-400 text-center py-6">Δεν υπάρχουν καταχωρημένες δαπάνες.</li>';
       else costLogs.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(c=>{
-        const m=COST_CATS[c.cat]||COST_CATS.misc;
-        const li=document.createElement('li');li.className='p-3 rounded-xl bg-white border border-stone-200 flex items-start justify-between gap-2';
+        const m=COST_CATS[c.cat]||COST_CATS.misc;const li=document.createElement('li');li.className='p-3 rounded-xl bg-white border border-stone-200 flex items-start justify-between gap-2';
         li.innerHTML=`<div><div class="font-bold text-stone-800">${m.icon} ${m.label} • ${(parseFloat(c.amount)||0).toFixed(2)} € <span class="text-stone-400 font-normal ml-1">${c.date}</span></div>${c.note?`<div class="text-stone-600 mt-0.5">${c.note}</div>`:''}</div><div class="flex items-center gap-1 shrink-0"><button type="button" class="c-edit text-stone-600 hover:text-amber-700 text-xs px-1.5 py-1 rounded bg-stone-100">✏️</button><button type="button" class="c-del text-stone-400 hover:text-red-600 text-xs px-1.5 py-1 rounded bg-stone-100">✕</button></div>`;
         li.querySelector('.c-edit').onclick=()=>{editingCostId=c.id;$('cost-edit-banner').classList.remove('hidden');$('btn-add-cost').textContent='💾 Αποθήκευση δαπάνης';$('cost-date').value=c.date||'';$('cost-amount').value=c.amount??'';$('cost-cat').value=c.cat||'water';$('cost-note').value=c.note||''};
         li.querySelector('.c-del').onclick=()=>{if(!confirm(`Να διαγραφεί η δαπάνη (${c.date}, ${c.amount} €);`))return;costLogs=costLogs.filter(x=>x.id!==c.id);if(editingCostId===c.id)resetCostForm();saveCosts();refreshCostsUI()};
@@ -602,16 +572,8 @@
     $('csub-list').onclick=()=>{costSubView='list';refreshCostsUI()};$('csub-report').onclick=()=>{costSubView='report';refreshCostsUI()};
     $('btn-cancel-cost-edit').onclick=()=>{resetCostForm();refreshCostsUI()};
     document.querySelectorAll('.crange-btn').forEach(b=>b.onclick=()=>{costRangeYears=parseInt(b.dataset.crange,10);refreshCostsUI()});
-    $('btn-add-cost').onclick=()=>{
-      const date=$('cost-date').value||today(),amount=parseFloat($('cost-amount').value),cat=$('cost-cat').value,note=$('cost-note').value.trim();
-      if(Number.isNaN(amount)||amount<=0)return alert('Συμπλήρωσε έγκυρο ποσό.');
-      if(editingCostId){const idx=costLogs.findIndex(x=>x.id===editingCostId);if(idx!==-1)costLogs[idx]={...costLogs[idx],date,amount,cat,note}}
-      else costLogs.push({id:'c_'+Date.now(),date,amount,cat,note});
-      selectedCostYear=parseInt(String(date).slice(0,4),10)||new Date().getFullYear();
-      saveCosts();resetCostForm();refreshCostsUI();
-    };
+    $('btn-add-cost').onclick=()=>{const date=$('cost-date').value||today(),amount=parseFloat($('cost-amount').value),cat=$('cost-cat').value,note=$('cost-note').value.trim();if(Number.isNaN(amount)||amount<=0)return alert('Συμπλήρωσε έγκυρο ποσό.');if(editingCostId){const idx=costLogs.findIndex(x=>x.id===editingCostId);if(idx!==-1)costLogs[idx]={...costLogs[idx],date,amount,cat,note}}else costLogs.push({id:'c_'+Date.now(),date,amount,cat,note});selectedCostYear=parseInt(String(date).slice(0,4),10)||new Date().getFullYear();saveCosts();resetCostForm();refreshCostsUI()};
 
-    // Filters, pins, sheet, backup, weather
     $('menu-open-filters').onclick=()=>{menuPopover.classList.add('hidden');filterPopover.classList.remove('hidden');renderFilterUI()};
     $('menu-open-settings').onclick=()=>{menuPopover.classList.add('hidden');modal.classList.remove('hidden')};
     function renderFilterUI(){
@@ -637,26 +599,14 @@
     const fruitEmoji=t=>CATEGORIES[normalizeType(t?.type)]?.fruit||'🌿';
     const yieldGlyph=(t,lv)=>lv===0?'—':fruitEmoji(t).repeat(Math.min(lv,4));
     function renderYieldPicker(t){
-      const p=$('yield-picker');p.innerHTML='';
-      const cur=YIELD_LEVELS[selectedYieldLevel]||YIELD_LEVELS[0];
+      const p=$('yield-picker');p.innerHTML='';const cur=YIELD_LEVELS[selectedYieldLevel]||YIELD_LEVELS[0];
       $('yield-selected-label').textContent=`${yieldGlyph(t,cur.v)} ${cur.label}`;
-      YIELD_LEVELS.forEach(l=>{
-        const b=document.createElement('button');b.type='button';
-        b.className=`py-2 px-1 rounded-xl border text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition ${selectedYieldLevel===l.v?l.cls+' ring-2 ring-amber-500/50':'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'}`;
-        b.innerHTML=`<span class="text-xs leading-none">${l.v===0?'⭕':fruitEmoji(t)}</span><span class="leading-tight text-center">${l.label}</span>`;
-        b.onclick=()=>{selectedYieldLevel=l.v;renderYieldPicker(t)};p.appendChild(b);
-      });
+      YIELD_LEVELS.forEach(l=>{const b=document.createElement('button');b.type='button';b.className=`py-2 px-1 rounded-xl border text-[10px] font-bold flex flex-col items-center justify-center gap-0.5 transition ${selectedYieldLevel===l.v?l.cls+' ring-2 ring-amber-500/50':'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'}`;b.innerHTML=`<span class="text-xs leading-none">${l.v===0?'⭕':fruitEmoji(t)}</span><span class="leading-tight text-center">${l.label}</span>`;b.onclick=()=>{selectedYieldLevel=l.v;renderYieldPicker(t)};p.appendChild(b)});
     }
     function renderYields(t){
-      const list=$('yield-list');list.innerHTML='';
-      const ys=(Array.isArray(t.yields)?t.yields:[]).slice().sort((a,b)=>b.year-a.year);
+      const list=$('yield-list');list.innerHTML='';const ys=(Array.isArray(t.yields)?t.yields:[]).slice().sort((a,b)=>b.year-a.year);
       if(!ys.length){list.innerHTML='<li class="text-stone-400 text-center py-4">Δεν έχει δηλωθεί παραγωγή ακόμα.</li>';return}
-      ys.forEach(y=>{
-        const m=YIELD_LEVELS[y.level]||YIELD_LEVELS[0];
-        const li=document.createElement('li');li.className='p-2.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-2';
-        li.innerHTML=`<div><div class="font-bold text-stone-800">${y.year} <span class="ml-1.5 text-[11px] px-2 py-0.5 rounded-full border ${m.cls}">${yieldGlyph(t,y.level)} ${m.label}</span></div>${y.note?`<div class="text-stone-600 mt-1">${y.note}</div>`:''}</div><button type="button" class="text-stone-400 hover:text-red-600 text-xs px-1.5">✕</button>`;
-        li.querySelector('button').onclick=()=>{t.yields=(t.yields||[]).filter(x=>x.year!==y.year);saveTrees();renderYields(t);updateHistoryCount(t)};list.appendChild(li);
-      });
+      ys.forEach(y=>{const m=YIELD_LEVELS[y.level]||YIELD_LEVELS[0];const li=document.createElement('li');li.className='p-2.5 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-2';li.innerHTML=`<div><div class="font-bold text-stone-800">${y.year} <span class="ml-1.5 text-[11px] px-2 py-0.5 rounded-full border ${m.cls}">${yieldGlyph(t,y.level)} ${m.label}</span></div>${y.note?`<div class="text-stone-600 mt-1">${y.note}</div>`:''}</div><button type="button" class="text-stone-400 hover:text-red-600 text-xs px-1.5">✕</button>`;li.querySelector('button').onclick=()=>{t.yields=(t.yields||[]).filter(x=>x.year!==y.year);saveTrees();renderYields(t);updateHistoryCount(t)};list.appendChild(li)});
     }
     const updateHistoryCount=t=>{$('history-count').textContent=(Array.isArray(t.logs)?t.logs.length:0)+(Array.isArray(t.yields)?t.yields.length:0)};
     function switchHistoryTab(tab){
@@ -665,18 +615,11 @@
       const t=trees.find(x=>x.id===selectedId);if(t&&tab==='yield'){renderYieldPicker(t);renderYields(t)}
     }
     $('htab-work').onclick=()=>switchHistoryTab('work');$('htab-yield').onclick=()=>switchHistoryTab('yield');
-    $('btn-save-yield').onclick=()=>{
-      const t=trees.find(x=>x.id===selectedId);if(!t)return;
-      const year=parseInt($('yield-year').value,10)||new Date().getFullYear(),note=$('yield-note').value.trim();
-      t.yields=Array.isArray(t.yields)?t.yields:[];
-      const idx=t.yields.findIndex(x=>x.year===year);
-      if(idx!==-1)t.yields[idx]={year,level:selectedYieldLevel,note};else t.yields.push({year,level:selectedYieldLevel,note});
-      $('yield-note').value='';saveTrees();renderYields(t);updateHistoryCount(t);
-    };
+    $('btn-save-yield').onclick=()=>{const t=trees.find(x=>x.id===selectedId);if(!t)return;const year=parseInt($('yield-year').value,10)||new Date().getFullYear(),note=$('yield-note').value.trim();t.yields=Array.isArray(t.yields)?t.yields:[];const idx=t.yields.findIndex(x=>x.year===year);if(idx!==-1)t.yields[idx]={year,level:selectedYieldLevel,note};else t.yields.push({year,level:selectedYieldLevel,note});$('yield-note').value='';saveTrees();renderYields(t);updateHistoryCount(t)};
 
     const sheet=$('tree-sheet'),historyPanel=$('history-panel');
     function openSheet(id){
-      const t=trees.find(x=>x.id===id);if(!t)return;selectedId=id;
+      const t=trees.find(x=>x.id===id);if(!t)return;selectedId=id;logFilter='Όλα';
       const cat=normalizeType(t.type),logs=Array.isArray(t.logs)?t.logs:[],last=logs[logs.length-1];
       $('sheet-icon').textContent=CATEGORIES[cat].icon;$('sheet-title').value=t.name;$('sheet-type').value=cat;$('sheet-status').value=t.status;$('sheet-notes').value=t.notes||'';
       updateHistoryCount(t);
@@ -689,7 +632,14 @@
     $('btn-toggle-history').onclick=()=>historyPanel.classList.toggle('hidden');
     function renderLogs(t){
       const list=$('log-list');list.innerHTML='';const logs=Array.isArray(t.logs)?t.logs:[];updateHistoryCount(t);
-      logs.slice().reverse().forEach((log,idx)=>{const li=document.createElement('li');li.className='p-2.5 rounded-xl bg-white border border-stone-200 flex justify-between items-start gap-2';li.innerHTML=`<div><span class="font-bold text-stone-800">${log.cat}</span><span class="text-stone-400 ml-1">${log.date}</span>${log.bulkId?'<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">μαζικό</span>':''}<div class="text-stone-600 mt-0.5">${log.note||''}</div></div><button type="button" class="text-stone-400 hover:text-red-600 text-xs">✕</button>`;li.querySelector('button').onclick=()=>{t.logs.splice(logs.length-1-idx,1);saveTrees();renderLogs(t)};list.appendChild(li)});
+      renderFilterChips($('log-filter-bar'),WORK_FILTERS,logFilter,opt=>{logFilter=opt;renderLogs(t)});
+      const entries=logs.map((log,origIdx)=>({log,origIdx})).filter(({log})=>logFilter==='Όλα'||log.cat===logFilter).reverse();
+      if(!entries.length){list.innerHTML=`<li class="text-stone-400 text-center py-3">${logFilter==='Όλα'?'Δεν υπάρχουν καταχωρημένες εργασίες.':'Δεν υπάρχουν εργασίες στην κατηγορία "'+logFilter+'".'}</li>`;return}
+      entries.forEach(({log,origIdx})=>{
+        const li=document.createElement('li');li.className='p-2.5 rounded-xl bg-white border border-stone-200 flex justify-between items-start gap-2';
+        li.innerHTML=`<div><span class="font-bold text-stone-800">${log.cat}</span><span class="text-stone-400 ml-1">${log.date}</span>${log.bulkId?'<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">μαζικό</span>':''}<div class="text-stone-600 mt-0.5">${log.note||''}</div></div><button type="button" class="text-stone-400 hover:text-red-600 text-xs">✕</button>`;
+        li.querySelector('button').onclick=()=>{t.logs.splice(origIdx,1);saveTrees();renderLogs(t)};list.appendChild(li);
+      });
     }
     $('btn-close-sheet').onclick=closeSheet;
     $('btn-save-tree').onclick=()=>{const t=trees.find(x=>x.id===selectedId);if(!t)return;t.name=$('sheet-title').value.trim()||'Δέντρο';t.type=normalizeType($('sheet-type').value);t.status=$('sheet-status').value;t.notes=$('sheet-notes').value.trim();saveTrees();renderPins();closeSheet()};
